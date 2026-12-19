@@ -27,12 +27,13 @@ function GetDataUnits()
 	print("GetDataUnits");
 	
 	local playerID: number = Game.GetLocalPlayer();
-	if playerID == PlayerTypes.NONE or platerID == PlayerTypes.OBSERVER then
+	if playerID == PlayerTypes.NONE or playerID == PlayerTypes.OBSERVER then -- [修复 BRS-09] platerID 拼写错误
 		UI.DataError("Unable to get valid playerID for report screen.");
 		return;
 	end
 	
 	local player	:table  = Players[playerID];
+	if player == nil then return end -- [修复 BRS-09] 防御
 	local pTreasury	:table	= player:GetTreasury();
 	local MaintenanceDiscountPerUnit:number = pTreasury:GetMaintDiscountPerUnit(); -- this will be used in 2 reports
 	local pUnits    :table  = player:GetUnits(); -- 230425 moved
@@ -901,9 +902,15 @@ function InitializeUnits()
 		function()
 			if ContextPtr:IsHidden() then return; end
 			-- refresh data and re-sort group which upgraded unit was from
-			--m_kUnitDataReport = GetDataUnits();
 			UpdateUnitsData();
-			sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
+			-- [修复 BRS-10] 只有排序上下文完整、分组仍存在时才调用 sort_units；
+			--               否则（外部途径升级/读完档上下文失效）只刷新数据，避免 parent/group nil 解引用
+			if tUnitSort.parent ~= nil and tUnitSort.group ~= nil
+				and m_kUnitDataReport ~= nil and m_kUnitDataReport[tUnitSort.group] ~= nil then
+				sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
+			else
+				tUnitSort.type = ""; tUnitSort.group = ""; tUnitSort.parent = nil;
+			end
 		end );
 end
 

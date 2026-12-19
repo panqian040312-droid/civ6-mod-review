@@ -11,9 +11,10 @@ function GetDataDeals()
 	print("GetDataDeals");
 	
 	local playerID: number = Game.GetLocalPlayer();
-	if playerID == PlayerTypes.NONE or playerID == PlayerTypes.OBSERVER then
+	if playerID == PlayerTypes.NONE or playerID == PlayerTypes.OBSERVER or Players[playerID] == nil then
+		-- [修复 BRS-05] 无有效本地玩家时返回空表，保证 ViewDealsPage 的 spairs 安全
 		UI.DataError("Unable to get valid playerID for report screen.");
-		return;
+		return {};
 	end
 	
 	local kCurrentDeals: table = {};
@@ -70,7 +71,9 @@ function GetDataDeals()
 							if item:GetFromPlayerID() == otherPlayerID then incoming = incoming..", "..str;     -- we gain
 							else                                            outgoing = outgoing..", "..str; end -- we lose
 						else
-							print("BRS: GetDataDeals(), WARNING unsupported deal item type: ", GameInfo.Types[itemType].Type);
+							-- [修复 BRS-04] GameInfo.Types[itemType] 可能不存在，做判空兜底
+							local itemTypeInfo:table = GameInfo.Types[itemType];
+							print("BRS: GetDataDeals(), WARNING unsupported deal item type: ", itemTypeInfo ~= nil and itemTypeInfo.Type or tostring(itemType));
 						end
 						dataDeal.Enacted = item:GetEnactedTurn();
 						dataDeal.EndTurn = item:GetEndTurn();
@@ -106,6 +109,7 @@ function ViewDealsPage()
 	print("ViewDealsPage");
 	
 	if g_DirtyFlag.DEALS then UpdateDealsData(); end
+	if m_kCurrentDeals == nil then m_kCurrentDeals = {}; end -- [修复 BRS-05]
 
 	ResetTabForNewPageContent();
 	

@@ -1,0 +1,361 @@
+--- a/3516350860/Lua/Agronomist.lua
++++ b/3516350860/Lua/Agronomist.lua
+@@ -1,21 +1,52 @@
+ include "Agronomist_Interface"
+ 
+ --Utils = ExposedMembers.DLHD.Utils;
+--- [修复] ExposedMembers.GameEvents 由外部框架提供（注释里的 DLHD/HD 系列）；未安装时它是 nil，
+---        原写法会在下面的 .Add 处报 'attempt to index a nil value' 并中断整个脚本，导致后续伟人能力全部没注册。
++-- [修复 CR-06/AG-05] 事件桥由外部框架提供（DLHD/HD 系列）；改为每次动态获取，缺失仅告警一次，
++--                    框架晚于本脚本初始化时也能正常注册；不中断后续脚本。
+ GameEvents = ExposedMembers.GameEvents or {};
++local _bridgeWarned = false;
+ local function addGameEvent(name, fn)
+-    if GameEvents[name] ~= nil and GameEvents[name].Add ~= nil then
+-        GameEvents[name].Add(fn);
++    local ge = ExposedMembers.GameEvents;
++    if ge ~= nil then
++        GameEvents = ge;
++        if ge[name] ~= nil and ge[name].Add ~= nil then ge[name].Add(fn); return; end
++    elseif GameEvents[name] ~= nil and GameEvents[name].Add ~= nil then
++        GameEvents[name].Add(fn); return;
+     end
++    if not _bridgeWarned then
++        _bridgeWarned = true;
++        print("[Agronomist] WARNING: ExposedMembers.GameEvents is missing; event-bridge abilities are disabled.");
++    end
++end
++-- [修复 AG-08] GameInfo 条目安全取 Index
++local function gpIndex(id)
++    local row = GameInfo.GreatPersonIndividuals[id];
++    if row == nil then return nil; end
++    return row.Index;
++end
++-- [修复 AG-03/AG-04] 伟人激活时读取玩家属性坐标；坐标可能为 nil（事件桥缺失/未移动），统一判空
++local function gpActivationPlot(pPlayer, individualId)
++    if pPlayer == nil then return nil, nil, nil end
++    local X = pPlayer:GetProperty(individualId .. 'x');
++    local Y = pPlayer:GetProperty(individualId .. 'y');
++    if X == nil or Y == nil then return nil, nil, nil end
++    local pPlot = Map.GetPlot(X, Y);
++    return pPlot, X, Y
++end
++local function plotResource(pPlot)
++    if pPlot == nil then return nil end
++    local resourceType = pPlot:GetResourceType();
++    if resourceType == nil or resourceType < 0 then return nil end
++    return GameInfo.Resources[resourceType];
+ end
+ 
+ --王祯推进印刷术进程
+-local WANG_ZHEN_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_WANG_ZHEN'].Index;
+-local PRINTING_INDEX = GameInfo.Technologies['TECH_PRINTING'].Index;
++local WANG_ZHEN_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_WANG_ZHEN');
++local PRINTING_INDEX = GameInfo.Technologies['TECH_PRINTING'] and GameInfo.Technologies['TECH_PRINTING'].Index or nil;
+ function WangZhenOnGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
+-	if greatPersonIndividualId == WANG_ZHEN_INDEX then
++	if WANG_ZHEN_INDEX ~= nil and greatPersonIndividualId == WANG_ZHEN_INDEX and PRINTING_INDEX ~= nil then
+ 		local player = Players[unitOwner];
++		if player == nil then return end
+ 		local cost = player:GetTechs():GetResearchCost(PRINTING_INDEX);
+ 		local progress = player:GetTechs():GetResearchProgress(PRINTING_INDEX);
+ 		player:GetTechs():SetResearchProgress(PRINTING_INDEX, progress + 0.2 * cost);
+@@ -36,24 +67,23 @@
+ addGameEvent("GreatPersonUnitMoveCompleteSwitch", GreatPersonUnitMoveCompletedLocation)
+ 
+ --马库斯·加维乌斯·阿皮基乌斯
+-local MARCUS_GAVIUS_APICIUS_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_MARCUS_GAVIUS_APICIUS'].Index;
++local MARCUS_GAVIUS_APICIUS_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_MARCUS_GAVIUS_APICIUS');
+ function MarcusGaviusApiciusActivated(unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
+-    if greatPersonIndividualId == MARCUS_GAVIUS_APICIUS_INDEX then
++    if MARCUS_GAVIUS_APICIUS_INDEX ~= nil and greatPersonIndividualId == MARCUS_GAVIUS_APICIUS_INDEX then
+         local pPlayer = Players[unitOwner];
+-        local X = pPlayer:GetProperty(greatPersonIndividualId .. 'x');
+-        local Y = pPlayer:GetProperty(greatPersonIndividualId .. 'y');
+-        local pPlot = Map.GetPlot(X, Y);
+-        local Resource = GameInfo.Resources[pPlot:GetResourceType()]
++        local pPlot = gpActivationPlot(pPlayer, greatPersonIndividualId);
++        local Resource = plotResource(pPlot);
++        if pPlayer == nil or Resource == nil then return end
+         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY') then
+             for tRow in GameInfo.Improvement_ValidResources() do
+-                if (tRow.ResourceType == Resource.ResourceType )
+-                    and ((tRow.ImprovementType == 'IMPROVEMENT_FARM') 
+-                        or (tRow.ImprovementType == 'IMPROVEMENT_PLANTATION' )
+-                        or (tRow.ImprovementType == 'IMPROVEMENT_PASTURE') 
++                if (tRow.ResourceType == Resource.ResourceType)
++                    and ((tRow.ImprovementType == 'IMPROVEMENT_FARM')
++                        or (tRow.ImprovementType == 'IMPROVEMENT_PLANTATION')
++                        or (tRow.ImprovementType == 'IMPROVEMENT_PASTURE')
+                         or (tRow.ImprovementType == 'IMPROVEMENT_CAMP')) then
+                     pPlayer:AttachModifierByID('MARCUS_GAVIUS_APICIUS_' .. Resource.ResourceType .. '_YIELD');
+                 end
+-            end    
++            end
+         end
+     end
+ end
+@@ -61,15 +91,14 @@
+ Events.UnitGreatPersonActivated.Add(MarcusGaviusApiciusActivated);
+ 
+ --陆羽种资源
+-local LU_YU_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_LU_YU'].Index;
++local LU_YU_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_LU_YU');
+ --标记资源类型
+ function LuYuUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
+-    if greatPersonIndividualId == LU_YU_INDEX then
++    if LU_YU_INDEX ~= nil and greatPersonIndividualId == LU_YU_INDEX then
+         local pPlayer = Players[unitOwner];
+-        local X = pPlayer:GetProperty(greatPersonIndividualId .. 'x');
+-        local Y = pPlayer:GetProperty(greatPersonIndividualId .. 'y');
+-        local pPlot = Map.GetPlot(X, Y);
+-        local Resource = GameInfo.Resources[pPlot:GetResourceType()]
++        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
++        local Resource = plotResource(pPlot);
++        if pPlayer == nil or pPlot == nil or Resource == nil then return end
+         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY') then
+             for tRow in GameInfo.Improvement_ValidResources() do
+                 if (tRow.ResourceType == Resource.ResourceType) and (tRow.ImprovementType == 'IMPROVEMENT_PLANTATION') then
+@@ -78,7 +107,7 @@
+                     pPlayer:AttachModifierByID('PLAYER_CAN_BUILD_PLANTATION_RESOURCE');
+                     pPlayer:AttachModifierByID('LU_YU_IMPROVED_' .. Resource.ResourceType .. '_YIELD');
+                 end
+-            end    
++            end
+         end
+     end
+ end
+@@ -87,68 +116,59 @@
+ 
+ --种植资源
+ function PlantationResourceAddedToMap(iX, iY, eImprovement, playerId)
++    -- [修复 AG-01/AG-02/AG-06] 先完成全部校验与恢复链检查，再改动地块，避免半完成状态
+     local pPlayer = Players[playerId];
+-    local ImprovementType = GameInfo.Improvements[eImprovement].ImprovementType;
+-    
+-    if (ImprovementType == 'IMPROVEMENT_PLANTATION_RESOURCE') then
+-	    local pPlot = Map.GetPlot(iX, iY)
+-        ImprovementBuilder.SetImprovementType(pPlot, -1, NO_PLAYER);
+-	    if (pPlot:GetResourceType() ~= -1) then
+-		    return
+-	    end
+-
+-        local resourceId = pPlayer:GetProperty('LUYU_RECORDED_RESOURCE');
+-        if resourceId == nil then 
+-            return 
+-        end
+-
+-	    
+-	    ResourceBuilder.SetResourceType(pPlot, resourceId, 1);
+-	    WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
+-	    if ExposedMembers.PlantationResource ~= nil then
+-	        ExposedMembers.PlantationResource.ResetPlantationResourcePlot(iX, iY, playerId);
+-	    end
++    if pPlayer == nil then return end
++    local impInfo = GameInfo.Improvements[eImprovement];
++    if impInfo == nil or impInfo.ImprovementType ~= 'IMPROVEMENT_PLANTATION_RESOURCE' then return end
++    local pPlot = Map.GetPlot(iX, iY);
++    if pPlot == nil then return end
++    if pPlot:GetResourceType() ~= -1 then return end
++    local resourceId = pPlayer:GetProperty('LUYU_RECORDED_RESOURCE');
++    if resourceId == nil then return end
++    local bridge = ExposedMembers.PlantationResource;
++    if bridge == nil or bridge.ResetPlantationResourcePlot == nil then
++        print("[Agronomist] WARNING: PlantationResource bridge missing; skip PlantationResourceAddedToMap");
++        return
+     end
++    ImprovementBuilder.SetImprovementType(pPlot, -1, NO_PLAYER);
++    ResourceBuilder.SetResourceType(pPlot, resourceId, 1);
++    WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
++    bridge.ResetPlantationResourcePlot(iX, iY, playerId);
+ end
+ 
+ Events.ImprovementAddedToMap.Add(PlantationResourceAddedToMap)
+ 
+ function PlantationResourceGetGoldtoReset(PlayerID, kParameters)
+-    local GetGold = kParameters.Gold
+-	local pPlayer = Players[PlayerID]
+-    pPlayer:GetTreasury():ChangeGoldBalance(GetGold)
++    local pPlayer = Players[PlayerID];
++    if pPlayer == nil or kParameters == nil or kParameters.Gold == nil then return end
++    pPlayer:GetTreasury():ChangeGoldBalance(kParameters.Gold);
+ end
+ 
+ addGameEvent("PlantationResourceGetGoldtoReset", PlantationResourceGetGoldtoReset)
+ 
+ function PlantationResourceResetOwner(PlayerID,params)
+-    local pPlayer = Players[PlayerID]
+-	    if (pPlayer == nil) then 
+-		    return
+-		end
+-	local pPlot = Map.GetPlot(params.X, params.Y)
+-	    if (pPlot == nil) then 
+-	        return 
+-	    end
+-	local pCity = pPlayer:GetCities():FindID(params.CityID)
+-	    if (pCity == nil) then 
+-	        return
+-		end
+-	WorldBuilder.CityManager():SetPlotOwner(pPlot, pCity)
++    local pPlayer = Players[PlayerID];
++    if pPlayer == nil then return end
++    if params == nil or params.X == nil or params.Y == nil or params.CityID == nil then return end
++    local pPlot = Map.GetPlot(params.X, params.Y);
++    if pPlot == nil then return end
++    local pCity = pPlayer:GetCities():FindID(params.CityID);
++    if pCity == nil then return end
++    WorldBuilder.CityManager():SetPlotOwner(pPlot, pCity);
+ end
+ 
+ addGameEvent("PlantationResourceResetOwner", PlantationResourceResetOwner)
+ 
+ -- --陈振龙种资源
+-local CHEN_ZHENLONG_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_CHEN_ZHENLONG'].Index;
++local CHEN_ZHENLONG_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_CHEN_ZHENLONG');
+ --标记资源类型
+ function ChenZhenlongUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
+-    if greatPersonIndividualId == CHEN_ZHENLONG_INDEX then
++    if CHEN_ZHENLONG_INDEX ~= nil and greatPersonIndividualId == CHEN_ZHENLONG_INDEX then
+         local pPlayer = Players[unitOwner];
+-        local X = pPlayer:GetProperty(greatPersonIndividualId .. 'x');
+-        local Y = pPlayer:GetProperty(greatPersonIndividualId .. 'y');
+-        local pPlot = Map.GetPlot(X, Y);
+-        local Resource = GameInfo.Resources[pPlot:GetResourceType()]
++        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
++        local Resource = plotResource(pPlot);
++        if pPlayer == nil or pPlot == nil or Resource == nil then return end
+         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY' or Resource.ResourceClassType == 'RESOURCECLASS_BONUS') then
+             for tRow in GameInfo.Improvement_ValidResources() do
+                 if (tRow.ResourceType == Resource.ResourceType) and (tRow.ImprovementType == 'IMPROVEMENT_FARM') then
+@@ -157,7 +177,7 @@
+                     pPlayer:AttachModifierByID('PLAYER_CAN_BUILD_FARM_RESOURCE');
+                     pPlayer:AttachModifierByID('CHEN_ZHENLONG_IMPROVED_' .. Resource.ResourceType .. '_YIELD');
+                 end
+-            end    
++            end
+         end
+     end
+ end
+@@ -166,54 +186,46 @@
+ 
+ --种植资源
+ function FarmResourceAddedToMap(iX, iY, eImprovement, playerId)
++    -- [修复 AG-01/AG-02/AG-06] 先完成全部校验与恢复链检查，再改动地块，避免半完成状态
+     local pPlayer = Players[playerId];
+-    local ImprovementType = GameInfo.Improvements[eImprovement].ImprovementType;
+-    
+-    if (ImprovementType == 'IMPROVEMENT_FARM_RESOURCE') then
+-	    local pPlot = Map.GetPlot(iX, iY)
+-        ImprovementBuilder.SetImprovementType(pPlot, -1, NO_PLAYER);
+-	    if (pPlot:GetResourceType() ~= -1) then
+-		    return
+-	    end
+-
+-        local resourceId = pPlayer:GetProperty('CHEN_ZHENLONG_RECORDED_RESOURCE');
+-        if resourceId == nil then 
+-            return 
+-        end
+-
+-	    
+-	    ResourceBuilder.SetResourceType(pPlot, resourceId, 1);
+-	    WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
+-	    if ExposedMembers.PlantationResource ~= nil then
+-	        ExposedMembers.PlantationResource.ResetFarmResourcePlot(iX, iY, playerId);
+-	    end
++    if pPlayer == nil then return end
++    local impInfo = GameInfo.Improvements[eImprovement];
++    if impInfo == nil or impInfo.ImprovementType ~= 'IMPROVEMENT_FARM_RESOURCE' then return end
++    local pPlot = Map.GetPlot(iX, iY);
++    if pPlot == nil then return end
++    if pPlot:GetResourceType() ~= -1 then return end
++    local resourceId = pPlayer:GetProperty('CHEN_ZHENLONG_RECORDED_RESOURCE');
++    if resourceId == nil then return end
++    local bridge = ExposedMembers.PlantationResource;
++    if bridge == nil or bridge.ResetFarmResourcePlot == nil then
++        print("[Agronomist] WARNING: PlantationResource bridge missing; skip FarmResourceAddedToMap");
++        return
+     end
++    ImprovementBuilder.SetImprovementType(pPlot, -1, NO_PLAYER);
++    ResourceBuilder.SetResourceType(pPlot, resourceId, 1);
++    WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
++    bridge.ResetFarmResourcePlot(iX, iY, playerId);
+ end
+ 
+ Events.ImprovementAddedToMap.Add(FarmResourceAddedToMap)
+ 
+ function FarmResourceGetGoldtoReset(PlayerID, kParameters)
+-    local GetGold = kParameters.Gold
+-	local pPlayer = Players[PlayerID]
+-    pPlayer:GetTreasury():ChangeGoldBalance(GetGold)
++    local pPlayer = Players[PlayerID];
++    if pPlayer == nil or kParameters == nil or kParameters.Gold == nil then return end
++    pPlayer:GetTreasury():ChangeGoldBalance(kParameters.Gold);
+ end
+ 
+ addGameEvent("FarmResourceGetGoldtoReset", FarmResourceGetGoldtoReset)
+ 
+ function FarmResourceResetOwner(PlayerID,params)
+-    local pPlayer = Players[PlayerID]
+-	    if (pPlayer == nil) then 
+-		    return
+-		end
+-	local pPlot = Map.GetPlot(params.X, params.Y)
+-	    if (pPlot == nil) then 
+-	        return 
+-	    end
+-	local pCity = pPlayer:GetCities():FindID(params.CityID)
+-	    if (pCity == nil) then 
+-	        return
+-		end
+-	WorldBuilder.CityManager():SetPlotOwner(pPlot, pCity)
++    local pPlayer = Players[PlayerID];
++    if pPlayer == nil then return end
++    if params == nil or params.X == nil or params.Y == nil or params.CityID == nil then return end
++    local pPlot = Map.GetPlot(params.X, params.Y);
++    if pPlot == nil then return end
++    local pCity = pPlayer:GetCities():FindID(params.CityID);
++    if pCity == nil then return end
++    WorldBuilder.CityManager():SetPlotOwner(pPlot, pCity);
+ end
+ 
+ addGameEvent("FarmResourceResetOwner", FarmResourceResetOwner)
+@@ -221,26 +233,30 @@
+ --伟人提供科技值
+ function GreatPersonProvideScience( unitOwner, amount, X, Y )
+     local pPlayer = Players[unitOwner];
++    if pPlayer == nil or amount == nil then return end
+     pPlayer:GetTechs():ChangeCurrentResearchProgress(amount);
+-    Game.AddWorldViewText(0, "+" .. amount .. " [ICON_SCIENCE]", X, Y);
++    if X ~= nil and Y ~= nil then
++        Game.AddWorldViewText(0, "+" .. amount .. " [ICON_SCIENCE]", X, Y);
++    end
+ end
+ 
+ addGameEvent("GreatPersonProvideScience", GreatPersonProvideScience)
+ 
+ --路易·巴斯德
+-local LOUIS_PASTEUR_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_LOUIS_PASTEUR'].Index;
++local LOUIS_PASTEUR_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_LOUIS_PASTEUR');
+ function LouisPasteurUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
+-    if greatPersonIndividualId == LOUIS_PASTEUR_INDEX then
++    if LOUIS_PASTEUR_INDEX ~= nil and greatPersonIndividualId == LOUIS_PASTEUR_INDEX then
+         local pPlayer = Players[unitOwner];
+-        local X = pPlayer:GetProperty(greatPersonIndividualId .. 'x');
+-        local Y = pPlayer:GetProperty(greatPersonIndividualId .. 'y');
+-        local pPlot = Map.GetPlot(X, Y);
+-        local pCity = Cities.GetPlotPurchaseCity(pPlot)
++        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
++        if pPlayer == nil or pPlot == nil then return end
++        local pCity = Cities.GetPlotPurchaseCity(pPlot);
++        if pCity == nil then return end
+         local Pop = pCity:GetPopulation();
+         local amount = Pop * GlobalParameters.C_LOUIS_PASTEUR_MULTIPLIER;
+-
+         pPlayer:GetTechs():ChangeCurrentResearchProgress(amount);
+-        Game.AddWorldViewText(0, "+" .. amount .. " [ICON_SCIENCE]", X, Y);
++        if X ~= nil and Y ~= nil then
++            Game.AddWorldViewText(0, "+" .. amount .. " [ICON_SCIENCE]", X, Y);
++        end
+     end
+ end
+ 

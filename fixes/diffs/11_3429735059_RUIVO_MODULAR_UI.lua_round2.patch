@@ -1,0 +1,20 @@
+--- a/3429735059/UI/RUIVO_MODULAR_UI.lua
++++ b/3429735059/UI/RUIVO_MODULAR_UI.lua
+@@ -5,10 +5,15 @@
+ --============================================================================================================================
+ --SetProperty刷新核心函数
+     function Ruivo_Refresh_Core(playerID)
++        -- [修复 MAB-05] 先判玩家/配置是否存在，再解引用
+         local pPlayer = Players[playerID];
+-        local CivilizationType = PlayerConfigurations[playerID]:GetCivilizationTypeName();
+-        local LeaderType = PlayerConfigurations[playerID]:GetLeaderTypeName();
++        if pPlayer == nil then return end
++        local pConfig = PlayerConfigurations[playerID];
++        if pConfig == nil then return end
++        local CivilizationType = pConfig:GetCivilizationTypeName();
++        local LeaderType = pConfig:GetLeaderTypeName();
+         local cities = pPlayer:GetCities(); -- 获取玩家所有城市
++        if cities == nil then return end
+ 
+         --=================================================================================
+         --不能给野蛮人和自由城市SetProperty

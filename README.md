@@ -80,6 +80,15 @@ CODE_REVIEW_zh.md             # 代码审查汇总
 - **上传后切换**：两边都取消订阅原版两个工坊条目；本机若也订阅自己上传的两个条目，须先移走本地 `Mods\3429735059`、`Mods\3516350860`（同 ID 不能双份）。
 - 完整部署记录见 `REPORT_zh.md` §六；上传步骤见 `workshop/WORKSHOP_UPLOAD_zh.md`。
 
+
+## 4.2 第二轮修复（按外部静态代码审查，2026-12-19 22:33）
+
+对外部审查 `CODE_REVIEW_zh.md` + `reviews/` 的处理结果概要（完整表见 `REPORT_zh.md` 第七节）：
+
+- **已修**：CR-01/AG-03 坐标判空；AG-01 先校验后改地块；AG-02/CR-02 恢复桥缺失整段跳过；AG-04/06/07 玩家/地块/资源/参数判空；CR-03 `UnitMoved` 回调判空；AG-08 `gpIndex()`；CR-06/AG-05 事件桥动态获取+单次告警；CR-05 `LoadingOrder`→`LoadOrder`；MAB-04 随机事件 nil 判空 + 设置属性时地块判空；MAB-05 玩家/配置判空；BRS-02/03/04/05/07/08/09/10 全部修复（标签逻辑号映射、先校验玩家再 SelectTab、`platerID` 拼写、`UnitUpgraded` 排序上下文、Deals 空表/类型兜底、RLL 判空）。
+- **不改**：CR-04（AlcoholResources.sql 幂等）、MAB-01/02/03（数值上限/缓存设计，待实测）、MAB-06（性能项）、MAB-07（文本噪音）、BRS-01/06（顺序预期/兼容性提示）。
+- 同步：`fixes/diffs/07..15_*.patch`、`fixes/fixed/` 与 `mods_src/` 更新、`workshop/` 增加 `BetterReportScreen_Fixed` 与第三张封面。
+
 ## 5. 运行环境
 
 见 `evidence/system.md`。要点：Win11 26300，9800X3D，2×16G DDR5-6000 EXPO，RTX 5070 Ti（驱动 32.0.16.2147）+ AMD 核显驱动（32.0.21042.62，`amdxc64.dll` 崩溃来源）并存，Windows 防火墙三档全关，火绒运行中，无 WHEA / 无蓝屏 / 无 NVIDIA 掉驱动。

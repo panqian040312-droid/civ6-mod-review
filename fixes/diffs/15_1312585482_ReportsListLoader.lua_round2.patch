@@ -1,0 +1,27 @@
+--- a/1312585482/RLL/ReportsListLoader.lua
++++ b/1312585482/RLL/ReportsListLoader.lua
+@@ -1,4 +1,7 @@
+-﻿print("Loading ReportsListLoader.lua from ReportsList Loader "..GlobalParameters.RLL_VERSION_MAJOR.."."..GlobalParameters.RLL_VERSION_MINOR);
++-- [修复 BRS-03] GlobalParameters 可能尚未加载版本号（RLL SQL 失败时），判空兜底
++local rllMajor:string = (GlobalParameters ~= nil and GlobalParameters.RLL_VERSION_MAJOR) and tostring(GlobalParameters.RLL_VERSION_MAJOR) or "?";
++local rllMinor:string = (GlobalParameters ~= nil and GlobalParameters.RLL_VERSION_MINOR) and tostring(GlobalParameters.RLL_VERSION_MINOR) or "?";
++print("Loading ReportsListLoader.lua from ReportsList Loader "..rllMajor.."."..rllMinor);
+ -- ===========================================================================
+ -- ReportsList Loader
+ -- Author: Infixo
+@@ -27,7 +30,14 @@
+ 	-- sort and add
+ 	table.sort(tReports, function (a,b) return a.SortOrder < b.SortOrder; end);
+ 	for _,report in ipairs(tReports) do
+-		AddReport(report.ButtonLabel, function() Close(); LuaEvents[report.LuaEvent](); end, Controls[report.StackID]);
++		-- [修复 BRS-02] LuaEvents 事件 / Controls 控件缺失时跳过并记录，避免点击报告时 nil 调用
++		local ev = LuaEvents[report.LuaEvent];
++		local ctrl = Controls[report.StackID];
++		if ev ~= nil and ctrl ~= nil then
++			AddReport(report.ButtonLabel, function() Close(); ev(); end, ctrl);
++		else
++			print("BRS: ReportsListLoader WARNING missing LuaEvent/Control for "..tostring(report.ReportType).." lua="..tostring(report.LuaEvent).." stack="..tostring(report.StackID));
++		end
+ 	end
+ end
+ 

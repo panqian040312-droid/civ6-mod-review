@@ -1,0 +1,24 @@
+--- a/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua
++++ b/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua
+@@ -1,4 +1,4 @@
+-﻿include("RUIVO_STAT_MODULE_GP.lua");
++include("RUIVO_STAT_MODULE_GP.lua");
+ 
+ --============================================================================================================================
+ -- SetProperty事件函数
+@@ -15,6 +15,7 @@
+ -- SetProperty部分--二进制折叠--全局参数在"RUIVO_STAT_MODULE_GP.lua"文件里
+     function Ruivo_Zip_SetProperty(ID, iBonus, YieldChange, iX, iY)
+         local pPlot = Map.GetPlot(iX, iY)
++        if pPlot == nil then return end -- [修复] 地块无效直接返回
+ 
+         -- 记录总数
+         local TotalKey = ID .. '_TOTAL'
+@@ -295,6 +296,7 @@
+ --记录本局风暴次数
+     function OnRandomEventOccurred(type:number, severity:number, plotx:number, ploty:number, mitigationLevel:number, randomEventID:number, gameCorePlaybackEventID:number)		
+         local info:table = GameInfo.RandomEvents[type];
++        if info == nil then return end -- [修复 MAB-04] 未知事件索引时不索引 nil
+         if info.EffectOperatorType == 'STORM' then
+             local stormTimes = Game:GetProperty("PROPERTY_RUIVO_STORM_TIMES") or 0
+             stormTimes = stormTimes + 1

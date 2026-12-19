@@ -1,0 +1,17 @@
+--- a/3516350860/AgriculturalDistrict.modinfo
++++ b/3516350860/AgriculturalDistrict.modinfo
+@@ -1,4 +1,4 @@
+-﻿<?xml version="1.0" encoding="utf-8"?>
++<?xml version="1.0" encoding="utf-8"?>
+ <Mod id="de7af20f-843f-4a69-b32a-136af6fb2115" version="1">
+   <Properties>
+     <Name>Loc_C_AgriculturalDistrict_Name</Name>
+@@ -124,7 +124,7 @@
+     </UpdateDatabase>
+     <UpdateDatabase id="Database_Early">
+       <Properties>
+-        <LoadingOrder>100</LoadingOrder>
++        <LoadOrder>100</LoadOrder>
+       </Properties>
+       <File>Gameplay/District.sql</File>
+       <File>Gameplay/Buildings.sql</File>

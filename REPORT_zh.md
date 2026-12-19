@@ -95,3 +95,35 @@
 4. **启动验证（主菜单）**：`Database.log` 中 `no such table: GlobalParameters`、`no such table: BeliefsSortIndex`、`Error Loading SQL` **全部消失**，仅剩既有的 66 条 Localization UNIQUE 文本重复噪音（已知不改）；`Lua.log` 无 Runtime Error。进对局后的 `Agronomist` 相关复核见后续日志。
 5. **好友同步**：好友必须**取消订阅**工坊原版这两个（或同样把原版两个 `.modinfo` 改名），再把 `修复版.zip` 解压到他的 `Mods\`。只靠游戏内"禁用"原版会因为同 ID 仍被工坊路径顶掉。
 6. **回滚**：删 `Mods\` 下两个文件夹，把两个 `*.modinfo.disabled` 改回 `.modinfo`，恢复 `文明六mod\备份\Mods.sqlite.bak-20261219-2218` 即可。
+
+## 七、第二轮修复（按外部静态代码审查文档，2026-12-19 22:33）
+
+依据仓库 `CODE_REVIEW_zh.md`（CR-01..07）与 `reviews/*.md`（AG-01..08、MAB-01..08、BRS-01..10）逐条处理；改的都是**修复版副本**，工坊原件不动。
+
+| 审查编号 | 处理 | 改动落点 |
+|---|---|---|
+| CR-01 / AG-03 | 已修 | `gpActivationPlot()`：X/Y 属性为 nil（事件桥缺失或未移动）或 `Map.GetPlot` 为 nil 时直接 return；路易·巴斯德等激活函数同步改用（`Agronomist.lua`、`Agronomist_Interface.lua`） |
+| AG-01 | 已修 | `PlantationResourceAddedToMap` / `FarmResourceAddedToMap`：先完成玩家、改良类型、地块、原地块资源、记录资源、恢复桥函数**全部校验**，才执行 `SetImprovementType(pLot,-1)` 与资源/归属写入 |
+| AG-02 / CR-02 | 已修 | `ExposedMembers.PlantationResource.Reset…Plot` 不存在时**整段跳过并 print 警告**，不再先改地块再跳过恢复 |
+| AG-04 / AG-06 / AG-07 | 已修 | 玩家、地块、`GameInfo.Resources[...]`、`kParameters`/`params`（X/Y/CityID）、城市逐级判空；退款回调校验 Player 与 Gold；坐标为空不再调用 `Game.AddWorldViewText` |
+| CR-03 | 已修 | `GreatPersonUnitMoved` 高频回调：`Players[playerId]`→`FindID(unitId)`→`GetGreatPerson()`→`IsGreatPerson()`→`GetIndividual()` 逐级判空 |
+| AG-08 | 已修 | 全部伟人索引改用 `gpIndex()`（`GameInfo.GreatPersonIndividuals[id]` 不存在返回 nil，相关能力不触发也不报错）；`GameInfo.Improvements[eImprovement]` 判空；`TECH_PRINTING` 判空 |
+| CR-06 / AG-05 | 已修 | `addGameEvent` / `callGameEvent` 每次**动态读取** `ExposedMembers.GameEvents`（框架晚初始化也能生效），缺失时只 print 警告一次，不再静默吞掉也不刷屏 |
+| CR-04 | 不改 | `AlcoholResources.sql` 通篇 `CREATE TABLE IF NOT EXISTS` / `INSERT OR REPLACE` / `DROP TRIGGER IF EXISTS` → 幂等，重复注册无数据副作用（已核对源码） |
+| CR-05 | 已修 | `AgriculturalDistrict.modinfo`：`<LoadingOrder>100</LoadingOrder>` → `<LoadOrder>100</LoadOrder>` |
+| MAB-04 | 已修 | `OnRandomEventOccurred`：`GameInfo.RandomEvents[type]` 为 nil 直接 return；另给 `Ruivo_Zip_SetProperty` 的 `Map.GetPlot` 加判空 |
+| MAB-05 | 已修 | `Ruivo_Refresh_Core`：`Players[playerID]`、`PlayerConfigurations[playerID]`、`GetCities()` 判空 |
+| MAB-01 / 02 / 03 | 未改（待数据） | 二进制编码上限、缓存键失效、旧属性清理涉及玩法数值/上限设计，需实测数据确认，不盲改；保留原逻辑 |
+| MAB-06 | 未改（性能待测） | UI 高频 `RequestPlayerOperation` 属性能优化项，非确定缺陷 |
+| MAB-07 | 未改 | 文本重复加载的 UNIQUE 噪音（见第三节） |
+| BRS-02 / BRS-03 | 已修 | `RLL/ReportsListLoader.lua`：`GlobalParameters` 版本号判空兜底；`LuaEvents[report.LuaEvent]` / `Controls[report.StackID]` 缺失时跳过并 print 警告，不再注册点击 nil 的按钮 |
+| BRS-04 / BRS-05 | 已修 | `BRSPage_Deals.lua`：无有效本地玩家返回 `{}`；不支持类型先取 `GameInfo.Types[itemType]` 再判空；`ViewDealsPage` 对 `m_kCurrentDeals` 判空 |
+| BRS-07 | 已修 | `reportscreen.lua`：`RegisterTabSection(逻辑号,…)` 记录「逻辑标签号→实际索引」；Gossip 标签缺失时 5..9 自动前移；`Open()` 用映射后的索引 `SelectTab` |
+| BRS-08 | 已修 | `Open()` 先校验本地玩家（NONE/OBSERVER/`Players[playerID]` 为 nil）再 `SelectTab`，避免先加载页面数据 |
+| BRS-09 | 已修 | `BRSPage_Units.lua`：`platerID` → `playerID`；随后对 `Players[playerID]` 判空 |
+| BRS-10 | 已修 | `InitializeUnits` 的 `UnitUpgraded` 回调：只有 `tUnitSort.parent/group` 且 `m_kUnitDataReport[group]` 有效才 `sort_units`；否则只 `UpdateUnitsData()` 并清空过期排序上下文 |
+| BRS-01 / BRS-06 | 不改 | BRS-01 为默认顺序预期（日志无 BRS 加载失败）；BRS-06 为 UI `ReplaceUIScript` 兼容性提示，无具体冲突证据 |
+
+**第二轮同步产物**：`修复版\` 三个 Mod 全量更新（含 1312585482 由"未改"变为已修）；`工坊上传版\` 新增 `BetterReportScreen_Fixed`（共 3 个上传包，对应 3 张 512 封面）；`修复版.zip` 重新打包（3 个 Mod，139 MB）；游戏 `Mods\` 同步 3 个修复版，工坊原版 3 个 `.modinfo` 均为 `.modinfo.disabled`；GitHub diff 07–15 已补。
+
+**验证**：`luaparser` 语法检查通过（`Agronomist.lua`、`Agronomist_Interface.lua`、`RUIVO_MODULAR_UI.lua`；其余文件因 Civ6 类型注解方言原版也超出 luaparser 支持范围，逐段 diff 人工复核，无新增不匹配的 `function/end`）。进游戏读档后的 `Lua.log` 复查仍待用户这一局实测。

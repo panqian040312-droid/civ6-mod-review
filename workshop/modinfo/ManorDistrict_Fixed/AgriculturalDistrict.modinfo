@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Mod id="de7af20f-843f-4a69-b32a-136af6fb2115" version="1">
   <Properties>
-    <Name>Manor District and Great Agriculturalist (Community Fix)</Name>
-    <Description>Community bugfix build of "Manor District and Great Agriculturalist" (unofficial fork of Workshop item 3516350860).
-Original mod by C, Phantagonist, IthildinX, Leugi, Wei, Ophidy. MIT License, Copyright (c) 2025 C - the original LICENSE file is included.
-Changes in this build: (1) Gameplay/Beliefs.sql no longer inserts into the non-existent table BeliefsSortIndex (removes "no such table: BeliefsSortIndex"; belief ordering falls back to default). (2) Lua/Agronomist.lua and Agronomist_Interface.lua guard the optional ExposedMembers.GameEvents bridge, so the script no longer aborts at load (previously Agronomist.lua:29 aborted all following great-person ability registrations) and no longer raises Runtime Errors on every unit move; when an event-bridge framework (HD/DLHD) is installed, the original logic runs automatically. No content changes.
-Note: the original modinfo declares SupportsMultiplayer=0 (author marks it as not supporting multiplayer); this build keeps that declaration.</Description>
+    <Name>Loc_C_AgriculturalDistrict_Name</Name>
+    <Description>Loc_C_AgriculturalDistrict_Desc Round 2 (static review follow-up): null/validity guards for players, plots, resources, coordinates, params and actor indices in the Lua handlers; validate plot state and restore-bridge availability BEFORE modifying the plot; dynamic lookup of the optional ExposedMembers.GameEvents bridge with a one-time warning; modinfo typo LoadingOrder-&gt;LoadOrder (Database_Early).</Description>
     <Created>1751634161</Created>
-    <Teaser>Manor District and Great Agriculturalist - community bugfix build (SQL + Lua guard fixes).</Teaser>
+    <Teaser>Loc_C_AgriculturalDistrict_Teaser</Teaser>
     <Authors>Loc_C_AgriculturalDistrict_Author</Authors>
     <SpecialThanks>Loc_C_AgriculturalDistrict_Thanks</SpecialThanks>
     <AffectsSavedGames>1</AffectsSavedGames>
@@ -127,7 +124,7 @@ Note: the original modinfo declares SupportsMultiplayer=0 (author marks it as no
     </UpdateDatabase>
     <UpdateDatabase id="Database_Early">
       <Properties>
-        <LoadingOrder>100</LoadingOrder>
+        <LoadOrder>100</LoadOrder>
       </Properties>
       <File>Gameplay/District.sql</File>
       <File>Gameplay/Buildings.sql</File>

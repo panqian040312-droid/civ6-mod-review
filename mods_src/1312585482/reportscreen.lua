@@ -74,6 +74,8 @@ m_groupIM  = InstanceManager:new("GroupInstance",  "Top", Controls.Stack); -- Co
 
 -- Remember last tab variable: ARISTOS
 m_kCurrentTab = 1;
+-- [修复 BRS-07] 逻辑标签号 -> 实际标签索引（Gossip 标签可选加入，原来写死 5..9 会整体错位）
+m_kTabIndex = {};
 
 -- 230510 Dirty flags - if true then the data needs to be updated
 g_DirtyFlag = {
@@ -302,15 +304,20 @@ function Open( tabToOpen:number )
 	-- To remember the last opened tab when the report is re-opened: ARISTOS
 	if tabToOpen ~= nil then m_kCurrentTab = tabToOpen; end
 	Resize();
-	m_tabs.SelectTab( m_kCurrentTab );
 	
-	-- show number of cities in the title bar
+	-- [修复 BRS-08] 先校验本地玩家，再 SelectTab（选中标签会立刻触发页面数据加载）
 	local playerID: number = Game.GetLocalPlayer();
-	if playerID == PlayerTypes.NONE or playerID == PlayerTypes.OBSERVER then
+	if playerID == PlayerTypes.NONE or playerID == PlayerTypes.OBSERVER or Players[playerID] == nil then
 		Controls.TotalsLabel:SetText("");
 		Controls.TotalsLabel:SetToolTipString("");
 		return;
 	end
+	-- [修复 BRS-07] 把逻辑标签号换算成实际标签索引
+	local tabIdx: number = m_kCurrentTab;
+	if m_kTabIndex ~= nil and m_kTabIndex[tabIdx] ~= nil then tabIdx = m_kTabIndex[tabIdx]; end
+	m_tabs.SelectTab( tabIdx );
+	
+	-- show number of cities in the title bar
 	local pPlayer: table = Players[playerID];
 	local iCit: number = Players[playerID]:GetCities():GetCount();
 	local iWon:number, iDis:number, iBul:number, iPop:number = 0, 0, 0, 0;
@@ -609,21 +616,30 @@ function OnLocalPlayerTurnEnd()
 end
 
 -- ===========================================================================
+-- [修复 BRS-07] 注册标签时记录「逻辑号 -> 实际索引」；逻辑号与各页面 m_kCurrentTab 常量一致
+function RegisterTabSection( logicalIdx:number, name:string, cb:ifunction )
+	AddTabSection( name, cb );
+	local n:number = (m_kTabIndex._count or 0) + 1;
+	m_kTabIndex[logicalIdx] = n;
+	m_kTabIndex._count = n;
+end
+
 function LateInitialize()
 	--Resize(); -- June Patch
 
 	m_tabs = CreateTabs( Controls.TabContainer, 42, 34, UI.GetColorValueFromHexLiteral(0xFF331D05) );
-	AddTabSection( "LOC_HUD_REPORTS_TAB_YIELDS",		ViewYieldsPage );
-	AddTabSection( "LOC_HUD_REPORTS_TAB_RESOURCES",		ViewResourcesPage );
-	AddTabSection( "LOC_HUD_REPORTS_TAB_CITIES",	ViewCityStatusPage );
+	m_kTabIndex = { _count = 0 };
+	RegisterTabSection( 1, "LOC_HUD_REPORTS_TAB_YIELDS",		ViewYieldsPage );
+	RegisterTabSection( 2, "LOC_HUD_REPORTS_TAB_RESOURCES",		ViewResourcesPage );
+	RegisterTabSection( 3, "LOC_HUD_REPORTS_TAB_CITIES",	ViewCityStatusPage );
 	if GameCapabilities.HasCapability("CAPABILITY_GOSSIP_REPORT") then
-		AddTabSection( "LOC_HUD_REPORTS_TAB_GOSSIP", ViewGossipPage );
+		RegisterTabSection( 4, "LOC_HUD_REPORTS_TAB_GOSSIP", ViewGossipPage );
 	end
-	AddTabSection( "LOC_HUD_REPORTS_TAB_DEALS",			ViewDealsPage );
-	AddTabSection( "LOC_HUD_REPORTS_TAB_UNITS",			ViewUnitsPage );
-	AddTabSection( "LOC_HUD_REPORTS_TAB_POLICIES",		ViewPolicyPage );
-	AddTabSection( "LOC_HUD_REPORTS_TAB_MINORS",		ViewMinorPage );
-	if bIsGatheringStorm then AddTabSection( "LOC_HUD_REPORTS_TAB_CITIES2", ViewCities2Page ); end
+	RegisterTabSection( 5, "LOC_HUD_REPORTS_TAB_DEALS",			ViewDealsPage );
+	RegisterTabSection( 6, "LOC_HUD_REPORTS_TAB_UNITS",			ViewUnitsPage );
+	RegisterTabSection( 7, "LOC_HUD_REPORTS_TAB_POLICIES",		ViewPolicyPage );
+	RegisterTabSection( 8, "LOC_HUD_REPORTS_TAB_MINORS",		ViewMinorPage );
+	if bIsGatheringStorm then RegisterTabSection( 9, "LOC_HUD_REPORTS_TAB_CITIES2", ViewCities2Page ); end
 
 	m_tabs.SameSizedTabs(20);
 	m_tabs.CenterAlignTabs(-10);
