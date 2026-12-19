@@ -1,0 +1,82 @@
+--- a/3516350860/Lua/Agronomist_Interface.lua
++++ b/3516350860/Lua/Agronomist_Interface.lua
+@@ -94,8 +94,11 @@
+ Events.UnitMoved.Add(GreatPersonUnitMoved);
+ 
+ --种植园资源单元格刷新
++-- [修复 P0-02] 原实现：退款脚本 + PURCHASE 命令两步异步请求（或退款 + 直接归属），发送成功≠执行成功，失败时金币/归属可能不一致。
++--             现改为单一权威 Gameplay 操作：直接请求归属恢复脚本（不碰金币；玩家此前已支付过该地块，净变化 0），
++--             并在 PlantationResourceResetOwner 内校验 SetPlotOwner 结果。返回 true 仅表示“已提交该单一操作”，false 表示前置校验失败未提交。
+ function ResetPlantationResourcePlot(iX, iY, PlayerID)
+-    -- [修复 R4-03] 显式校验前置条件与归属，返回 true/false 让 Gameplay 侧知道是否已受理（false 触发回滚）
++    if type(iX) ~= 'number' or type(iY) ~= 'number' or type(PlayerID) ~= 'number' then return false end
+     local pPlot = Map.GetPlot(iX, iY);
+     if pPlot == nil then return false end
+     local pCity = Cities.GetPlotPurchaseCity(pPlot);
+@@ -104,27 +107,7 @@
+         print("[Agronomist] WARNING: ResetPlantationResourcePlot city owner mismatch; abort");
+         return false
+     end
+-    local ResetCost = pCity:GetGold():GetPlotPurchaseCost(pPlot);
+-    if ResetCost == nil or type(ResetCost) ~= 'number' or ResetCost < 0 then
+-        print("[Agronomist] WARNING: ResetPlantationResourcePlot invalid purchase cost; abort");
+-        return false
+-    end
+-    local tParameters = {}
+-    tParameters[CityCommandTypes.PARAM_PLOT_PURCHASE] = UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_PLOT_PURCHASE)
+-    tParameters[CityCommandTypes.PARAM_X] = iX
+-    tParameters[CityCommandTypes.PARAM_Y] = iY
+-    -- [修复 R4-03] 先决定路径再变更金币：保证金币最多只变动一次
+-    if (CityManager.CanStartCommand(pCity, CityCommandTypes.PURCHASE, tParameters)) then
+-        -- 路径A：退还购买费 → 发起 PURCHASE 扣回（净 0，地块回到原城市）
+-        UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, {
+-            PlayerID = PlayerID,
+-            Gold = ResetCost,
+-            OnStart = "PlantationResourceGetGoldtoReset"
+-        })
+-        CityManager.RequestCommand(pCity, CityCommandTypes.PURCHASE, tParameters )
+-        return true
+-    end
+-    -- 路径B：无法购买 → 直接恢复归属；不再退款（避免退款后不扣款白得金币）
++    if pCity.GetID == nil or pCity:GetID() == nil then return false end
+     UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, {
+         OnStart = "PlantationResourceResetOwner",
+         X = iX,
+@@ -136,7 +119,8 @@
+ 
+ --农场资源单元格刷新
+ function ResetFarmResourcePlot(iX, iY, PlayerID)
+-    -- [修复 R4-03] 同 ResetPlantationResourcePlot
++    -- [修复 P0-02] 同 ResetPlantationResourcePlot：单一归属恢复操作，无金币变更
++    if type(iX) ~= 'number' or type(iY) ~= 'number' or type(PlayerID) ~= 'number' then return false end
+     local pPlot = Map.GetPlot(iX, iY);
+     if pPlot == nil then return false end
+     local pCity = Cities.GetPlotPurchaseCity(pPlot);
+@@ -145,26 +129,7 @@
+         print("[Agronomist] WARNING: ResetFarmResourcePlot city owner mismatch; abort");
+         return false
+     end
+-    local ResetCost = pCity:GetGold():GetPlotPurchaseCost(pPlot);
+-    if ResetCost == nil or type(ResetCost) ~= 'number' or ResetCost < 0 then
+-        print("[Agronomist] WARNING: ResetFarmResourcePlot invalid purchase cost; abort");
+-        return false
+-    end
+-    local tParameters = {}
+-    tParameters[CityCommandTypes.PARAM_PLOT_PURCHASE] = UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_PLOT_PURCHASE)
+-    tParameters[CityCommandTypes.PARAM_X] = iX
+-    tParameters[CityCommandTypes.PARAM_Y] = iY
+-    if (CityManager.CanStartCommand(pCity, CityCommandTypes.PURCHASE, tParameters)) then
+-        -- 路径A：退还购买费 → 发起 PURCHASE 扣回（净 0）
+-        UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, {
+-            PlayerID = PlayerID,
+-            Gold = ResetCost,
+-            OnStart = "FarmResourceGetGoldtoReset"
+-        })
+-        CityManager.RequestCommand(pCity, CityCommandTypes.PURCHASE, tParameters )
+-        return true
+-    end
+-    -- 路径B：直接恢复归属，不退款
++    if pCity.GetID == nil or pCity:GetID() == nil then return false end
+     UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, {
+         OnStart = "FarmResourceResetOwner",
+         X = iX,

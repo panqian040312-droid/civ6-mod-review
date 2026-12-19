@@ -1,0 +1,37 @@
+--- a/1312585482/BRSPage_Units.lua
++++ b/1312585482/BRSPage_Units.lua
+@@ -388,24 +388,30 @@
+ 	
+ end
+ 
+--- [修复 R4-05] 原地排序前校验：实例归属的分组键、实例数量、以及（可获取 ID 时）成员集合都要与刷新后的分组一致
++-- [修复 R4-05/P1-01] 原地排序前校验：实例归属的分组键、实例数量、成员 ID 集合都要与刷新后的分组一致；无法验证身份一律拒绝
+ function can_sort_units_in_place( group, parent, tGroupData )
+ 	if parent == nil or parent.Children == nil or tGroupData == nil or tGroupData.units == nil then return false end
+ 	if #parent.Children ~= #tGroupData.units then return false end
+ 	if parent._brsGroupKey ~= nil and parent._brsGroupKey ~= group then return false end
+-	-- 数量相同不代表成员相同（R4-05）：若新旧单位都能取到 ID，则核对成员集合；取不到 ID 时退回数量判定
++	-- [修复 P1-01] 数量相同不代表成员相同：必须完整核对成员 ID 集合；任一对象取不到 ID（无法验证身份）一律保守拒绝，走整页重建
+ 	local newIds = {};
+ 	for _, unit in ipairs( tGroupData.units ) do
+-		if unit == nil or unit.GetID == nil then return true end
++		if unit == nil or unit.GetID == nil then return false end
+ 		local id = unit:GetID();
++		if id == nil then return false end
+ 		newIds[id] = (newIds[id] or 0) + 1;
+ 	end
+ 	for _, child in ipairs( parent.Children ) do
++		if child == nil then return false end
+ 		local id = child._brsUnitId;
+-		if id == nil then return true end -- 旧实例未记录 ID（旧数据/测试 mock）→ 仅按数量判定
++		if id == nil then return false end -- 旧实例未记录 ID：无法验证成员 → 不允许原地排序
+ 		if newIds[id] == nil or newIds[id] <= 0 then return false end
+ 		newIds[id] = newIds[id] - 1;
+ 	end
++	-- 所有新成员都必须有对应旧实例（双向匹配）
++	for _, cnt in pairs( newIds ) do
++		if cnt ~= 0 then return false end
++	end
+ 	return true;
+ end
+ 

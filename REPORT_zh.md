@@ -179,3 +179,28 @@
 **测试**：`python E://workbody//文明六mod//测试//run_all.py` → **48/48 通过**（Static 5 + SQL 5 + Agronomist 12 + RUIVO 13 + BRS 13）。更新旧断言 2 处：`test_gp_zip_nil_plot_and_bounds`（负值→0、2000→ACTUAL=1023）、`test_reset_plot_functions`（回退路径不再退费）。新增 4 用例：`test_gp_clear_properties_when_not_displayed`、`test_units_upgraded_rebuilds_visible_page`、`test_resource_added_rollback_and_owner_checks`、`test_activation_fallback_validation`。
 **同步**：`修复版\`、`工坊上传版\`（4 个文件 + 3 个 modinfo 追加 Round 5 说明）、`github_repo\fixes\fixed`、`mods_src`、`fixes/diffs/24..27_*_round5.patch`、`修复版.zip` 重打（3 Mod）；GitHub 推送见提交记录。
 **部署**：`C://Users//RailG//Documents//My Games\Sid Meier's Civilization VI\Mods\` 三个 Mod 已更新到 round5；待启动到主菜单核对日志。
+
+## 十一、第六轮：按 Round 5 优先修复清单处理（2026-12-20 00:20）
+
+依据 GitHub 新增的 `reviews/ROUND5_PRIORITY_FIXES_zh.md`（P0-01、P0-02、P1-01、P1-02、P2-01、P2-02，基线 `f585cb0`），本轮修改 4 个文件（补丁 `28..31`）：
+
+| 编号 | 优先级 | 处理 | 改动 |
+|---|---|---|---|
+| **P0-01** 农庄回滚重入 | 最高 | **已修** | `3516350860/Lua/Agronomist.lua`：两个种植回调拆为 `do…` 实现 + 外层包装；外层用 `_activePlotOps`（按 `(iX,iY)` 键）做占用标记 + `pcall(do…)` + 必定 `endPlotOp` 清理，同地块操作中/回滚触发的 `ImprovementAddedToMap` 重入直接打印 `re-entered … skip` 忽略，异常也不会卡死标记。**回滚不再还原临时特殊改良**，而是恢复触发前真实状态（改良 `-1`、资源 `-1`），从根上消除“还原特殊改良再次触发事件”的循环源 |
+| **P0-02** 金币/归属非事务 | 最高 | **已改单操作，消除双步竞态** | `Agronomist_Interface.lua`：`ResetPlantation/FarmResourcePlot` 删掉“退款脚本 + PURCHASE 命令 / 退款 + ResetOwner”两步请求，统一改为**只提交一个 `EXECUTE_SCRIPT` 归属恢复脚本**；本流程原本退款+扣款净变化为 0，现在**完全不改金币**，不存在退款后购买失败的资金不一致。返回值 `true` 仅表示“已受理该单一操作”，`false` 为前置校验失败未提交；结果校验放到 Gameplay 回调 `Plantation/FarmResourceResetOwner` 内（校验玩家/参数/地块/城市归属后 `SetPlotOwner`，再用 `GetOwner()` 比对，失败打印 `ERROR: … failed to restore ownership`）。原 `*GetGoldtoReset` 金币回调保留定义以兼容外部调用/旧存档，但本流程不再触发 |
+| **P1-01** BRS 身份校验缺失 ID 放行 | 高 | **已修** | `1312585482/BRSPage_Units.lua`：`can_sort_units_in_place` 中任一单位缺 `GetID`、旧实例缺 `_brsUnitId`、或成员 ID 多重集不完全一致（双向核对，剩余计数必须为 0）一律返回 `false`，走既有“标脏 + 单位页可见时重建”分支；只有分组键、数量、成员 ID 集合全部一致才允许原地重排 |
+| **P1-02** 无主地块回滚/真实原状态 | 高 | **已修** | `Agronomist.lua`：`capturePlotOrigin` 区分 有主（必须解析到归属城市，否则拒绝改动避免无法回滚）/ 无主（`owner < 0`，允许，回滚时显式 `SetPlotOwner(pPlot, false)` 恢复无主）/ 无 `GetOwner` API 的离线测试环境；`rollbackAddedResourcePlot` 按真实原状态恢复资源 `-1`、改良 `-1`、归属（原城市或无主），内层 `pcall` 保护并打印成功/失败日志 |
+| **P2-01** MAB 非法数值输入 | 中 | **已修** | `3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua`：文件级 `Ruivo_FiniteNumber(v)` 拒绝非 number、NaN、±inf；`iBonus/YieldChange/maxNum` 全部经它校验后归零或回退（`maxNum` 非法时改用 `Ruivo_BinaryList` 有效权重之和）；`iBonus*YieldChange` 乘积溢出为 inf 时按 maxEncode 饱和，`ID==nil` 直接返回 |
+| **P2-02** MAB 缓存消失模块清理 | 中 | **已修（会话内）** | `GP.lua`：新增 `Ruivo_AppliedModules[iX,iY] = {ID…}` 与 `Ruivo_BeginPlotRefresh / MarkModuleApplied / EndPlotRefresh`；三个 Gameplay 刷新循环每处理一个地块先建本轮生效集合，循环结束后与上轮集合做差集，对消失模块调用 `Ruivo_Clear_Plot_Properties` 清零 `_TOTAL/_ACTUAL_AMOUNT`/全部位，再写回本轮集合（空集合则删除键）。三处循环都接入 |
+
+**测试**：`python E://workbody//文明六mod//测试//run_all.py` → **50/50 通过**（Static 5 + SQL 5 + Agronomist 12 + RUIVO 15 + BRS 13）。
+- RUIVO 新增 2 用例：`test_gp_zip_invalid_inputs`（字符串/表/NaN/±inf、乘积溢出、非法 `maxNum`、`ID=nil`）、`test_gp_stale_modules_disappear_from_cache`（缓存移除 MOD_B → 旧属性/位清零；清空缓存 → 全部清零）。
+- Agronomist 重写/扩展：`test_reset_plot_functions`（单脚本无 Gold/无 PURCHASE）、`test_resource_added_rollback_and_owner_checks`（无法解析归属城市拒绝；回滚改良=-1；无主恢复 false；同步重入被拦截仅 6 条修改；异常后标记清理可重试）、`test_callbacks`（归属校验失败打 ERROR、城市非本玩家拒绝、金币不被本流程改动）。
+- BRS：`test_units_upgraded_children_insufficient` 改用带 ID 的单位/实例；`test_units_upgraded_rebuilds_visible_page` 增加 F/G（新单位缺 GetID / 旧实例缺 `_brsUnitId` → 保守拒绝并重建）。
+
+**同步**：`修复版\`、`工坊上传版\`（4 文件 + 3 个 modinfo 追加 Round 6 说明）、`github_repo\fixes\fixed`、`mods_src`、`fixes/diffs/28..31_*_round6.patch`、`修复版.zip`（重打）；GitHub 提交见下方记录。
+**部署**：`C://Users//RailG//Documents//My Games\Sid Meier's Civilization VI\Mods\` 三个 Mod 更新为 round6，工坊原版 `.modinfo` 保持 `.disabled`；待启动到主菜单核对日志。
+
+**已知边界/未做**：
+- P0-02 的 `true` 只代表单一归属恢复操作已受理；`SetPlotOwner` 结果在回调内校验并打日志，未做失败重试或跨请求补偿（已无可补偿的第二请求）。
+- P2-02 的 `Ruivo_AppliedModules` 存在 Lua 内存中：重新读档后新上下文的表为空，若某模块在本次会话加载前就已从缓存消失，无法做差集（需该地块重新刷新并经过至少一次已知集合才会被追踪）；正常刷新路径（`CanDisplay=false`、从 `cachedEntries` 消失、缓存清空）均已覆盖。

@@ -1,0 +1,218 @@
+--- a/3516350860/Lua/Agronomist.lua
++++ b/3516350860/Lua/Agronomist.lua
+@@ -95,29 +95,67 @@
+     return GameInfo.Resources[resourceType];
+ end
+ 
+--- [修复 R4-03] 种植资源失败回滚：恢复原资源/原改良设施/原归属，避免半完成状态
+-local function rollbackAddedResourcePlot(pPlot, origImprovement, origOwnerId, origOwnerCity, tag)
++-- [修复 P0-01/P0-02/P1-02] 种植资源多步操作防护与回滚
++--   * _activePlotOps：按地块 (x,y) 的操作中标记，防止回调里的地块改动再次触发 ImprovementAddedToMap 造成同步重入/无限循环
++--   * 回滚按“触发前真实状态”恢复：资源 -1、改良 -1（不还原会再次触发本事件的临时特殊改良）、按记录恢复归属（含无主）
++local _activePlotOps = {}
++local function plotOpKey(iX, iY)
++    return tostring(iX) .. ',' .. tostring(iY)
++end
++local function beginPlotOp(iX, iY)
++    local key = plotOpKey(iX, iY)
++    if _activePlotOps[key] ~= nil then return false end
++    _activePlotOps[key] = true
++    return true
++end
++local function endPlotOp(iX, iY)
++    _activePlotOps[plotOpKey(iX, iY)] = nil
++end
++
++-- [修复 P0-01/P1-02] 回滚：清除资源、移除特殊改良（恢复为无改良）、按原状态恢复归属；全过程 pcall 保护
++local function rollbackAddedResourcePlot(pPlot, origOwnerId, origOwnerCity, iX, iY, tag)
+     if pPlot == nil then return end
+-    ResourceBuilder.SetResourceType(pPlot, -1, 0);
+-    local impOwner = (origOwnerId ~= nil and origOwnerId >= 0) and origOwnerId or NO_PLAYER;
+-    ImprovementBuilder.SetImprovementType(pPlot, origImprovement, impOwner);
+-    if origOwnerCity ~= nil then
+-        WorldBuilder.CityManager():SetPlotOwner(pPlot, origOwnerCity);
++    local ok, err = pcall(function()
++        ResourceBuilder.SetResourceType(pPlot, -1, 0);
++        -- 不还原 eImprovement（特殊临时改良）：SetImprovementType 可能再次触发 ImprovementAddedToMap；
++        -- 触发前该地块并无此改良，恢复为 -1 才是真实原始状态
++        ImprovementBuilder.SetImprovementType(pPlot, -1, NO_PLAYER);
++        if origOwnerId ~= nil and origOwnerId >= 0 then
++            if origOwnerCity ~= nil then
++                WorldBuilder.CityManager():SetPlotOwner(pPlot, origOwnerCity);
++            end
++        elseif origOwnerId ~= nil and origOwnerId < 0 then
++            -- 原为无主地块：明确恢复无主（撤销主流程的 SetPlotOwner(false) 之外的任何归属）
++            WorldBuilder.CityManager():SetPlotOwner(pPlot, false);
++        end
++    end)
++    if ok then
++        print("[Agronomist] WARNING: " .. tag .. " failed; rolled back resource/improvement/owner on plot (" .. tostring(iX) .. "," .. tostring(iY) .. ")");
++    else
++        print("[Agronomist] ERROR: " .. tag .. " rollback failed on plot (" .. tostring(iX) .. "," .. tostring(iY) .. "): " .. tostring(err));
+     end
+-    print("[Agronomist] WARNING: " .. tag .. " failed; rolled back resource/improvement/owner on plot");
+ end
+ 
+--- [修复 R4-03] 改动地块前记录原归属与归属城市（供失败回滚）；目标地块属他人时直接拒绝
++-- [修复 R4-03/P1-02] 改动地块前记录原归属与原归属城市；目标地块属他人或无法确定归属城市时拒绝改动
+ local function capturePlotOrigin(pPlot, playerId, tag)
+     local origOwnerId = nil;
+-    if pPlot.GetOwner ~= nil then origOwnerId = pPlot:GetOwner(); end
+-    if origOwnerId ~= nil and origOwnerId >= 0 and origOwnerId ~= playerId then
+-        print("[Agronomist] WARNING: " .. tag .. " target plot belongs to player " .. tostring(origOwnerId) .. "; skip");
+-        return false, nil, nil;
+-    end
+     local origOwnerCity = nil;
+-    if origOwnerId ~= nil and origOwnerId >= 0 and Cities ~= nil and Cities.GetPlotPurchaseCity ~= nil then
+-        origOwnerCity = Cities.GetPlotPurchaseCity(pPlot);
++    if pPlot.GetOwner ~= nil then
++        origOwnerId = pPlot:GetOwner();
++        if origOwnerId ~= nil and origOwnerId >= 0 then
++            if origOwnerId ~= playerId then
++                print("[Agronomist] WARNING: " .. tag .. " target plot belongs to player " .. tostring(origOwnerId) .. "; skip");
++                return false, nil, nil;
++            end
++            if Cities ~= nil and Cities.GetPlotPurchaseCity ~= nil then
++                origOwnerCity = Cities.GetPlotPurchaseCity(pPlot);
++            end
++            if origOwnerCity == nil then
++                -- 有归属却拿不到归属城市：一旦后续失败无法回滚归属，直接拒绝改动
++                print("[Agronomist] WARNING: " .. tag .. " cannot resolve owner city for plot; skip");
++                return false, nil, nil;
++            end
++        end
+     end
+     return true, origOwnerId, origOwnerCity;
+ end
+@@ -197,7 +235,7 @@
+ Events.UnitGreatPersonActivated.Add(LuYuUnitGreatPersonActivated);
+ 
+ --种植资源
+-function PlantationResourceAddedToMap(iX, iY, eImprovement, playerId)
++local function doPlantationResourceAddedToMap(iX, iY, eImprovement, playerId)
+     -- [修复 AG-01/AG-02/AG-06] 先完成全部校验与恢复链检查，再改动地块，避免半完成状态
+     local pPlayer = Players[playerId];
+     if pPlayer == nil then return end
+@@ -221,7 +259,20 @@
+     WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
+     -- [修复 R4-03] 恢复链显式返回 false 视为失败：回滚已做的三步修改并记录日志
+     if bridge.ResetPlantationResourcePlot(iX, iY, playerId) == false then
+-        rollbackAddedResourcePlot(pPlot, eImprovement, origOwnerId, origOwnerCity, "PlantationResourceAddedToMap");
++        rollbackAddedResourcePlot(pPlot, origOwnerId, origOwnerCity, iX, iY, "PlantationResourceAddedToMap");
++    end
++end
++
++function PlantationResourceAddedToMap(iX, iY, eImprovement, playerId)
++    -- [修复 P0-01] 同地块操作中/回滚触发的重入事件直接忽略；pcall 保证标记一定被清理
++    if not beginPlotOp(iX, iY) then
++        print("[Agronomist] WARNING: PlantationResourceAddedToMap re-entered on plot (" .. tostring(iX) .. "," .. tostring(iY) .. "); skip");
++        return;
++    end
++    local ok, err = pcall(doPlantationResourceAddedToMap, iX, iY, eImprovement, playerId);
++    endPlotOp(iX, iY);
++    if not ok then
++        print("[Agronomist] ERROR: PlantationResourceAddedToMap failed on plot (" .. tostring(iX) .. "," .. tostring(iY) .. "): " .. tostring(err));
+     end
+ end
+ 
+@@ -236,14 +287,29 @@
+ addGameEvent("PlantationResourceGetGoldtoReset", PlantationResourceGetGoldtoReset)
+ 
+ function PlantationResourceResetOwner(PlayerID,params)
++    -- [修复 P0-02] 归属恢复在单一 Gameplay 操作内完成并校验结果；本流程不再单独改动金币（净变化 0，避免退款/扣款两步不一致）
+     local pPlayer = Players[PlayerID];
+-    if pPlayer == nil then return end
+-    if params == nil or params.X == nil or params.Y == nil or params.CityID == nil then return end
++    if pPlayer == nil then print("[Agronomist] ERROR: PlantationResourceResetOwner invalid player " .. tostring(PlayerID)); return end
++    if params == nil or type(params.X) ~= 'number' or type(params.Y) ~= 'number' or params.CityID == nil then
++        print("[Agronomist] ERROR: PlantationResourceResetOwner invalid params");
++        return;
++    end
+     local pPlot = Map.GetPlot(params.X, params.Y);
+-    if pPlot == nil then return end
+-    local pCity = pPlayer:GetCities():FindID(params.CityID);
+-    if pCity == nil then return end
++    if pPlot == nil then print("[Agronomist] ERROR: PlantationResourceResetOwner plot missing"); return end
++    local cities = pPlayer:GetCities();
++    local pCity = cities ~= nil and cities:FindID(params.CityID) or nil;
++    if pCity == nil then print("[Agronomist] ERROR: PlantationResourceResetOwner city missing"); return end
++    if pCity.GetOwner ~= nil and pCity:GetOwner() ~= PlayerID then
++        print("[Agronomist] ERROR: PlantationResourceResetOwner city does not belong to player; abort");
++        return;
++    end
+     WorldBuilder.CityManager():SetPlotOwner(pPlot, pCity);
++    if pPlot.GetOwner ~= nil then
++        local actualOwner = pPlot:GetOwner();
++        if actualOwner == nil or actualOwner < 0 or actualOwner ~= PlayerID then
++            print("[Agronomist] ERROR: PlantationResourceResetOwner failed to restore ownership (owner=" .. tostring(actualOwner) .. ")");
++        end
++    end
+ end
+ 
+ addGameEvent("PlantationResourceResetOwner", PlantationResourceResetOwner)
+@@ -273,7 +339,7 @@
+ Events.UnitGreatPersonActivated.Add(ChenZhenlongUnitGreatPersonActivated);
+ 
+ --种植资源
+-function FarmResourceAddedToMap(iX, iY, eImprovement, playerId)
++local function doFarmResourceAddedToMap(iX, iY, eImprovement, playerId)
+     -- [修复 AG-01/AG-02/AG-06] 先完成全部校验与恢复链检查，再改动地块，避免半完成状态
+     local pPlayer = Players[playerId];
+     if pPlayer == nil then return end
+@@ -297,7 +363,20 @@
+     WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
+     -- [修复 R4-03] 恢复链显式返回 false 视为失败：回滚已做的三步修改并记录日志
+     if bridge.ResetFarmResourcePlot(iX, iY, playerId) == false then
+-        rollbackAddedResourcePlot(pPlot, eImprovement, origOwnerId, origOwnerCity, "FarmResourceAddedToMap");
++        rollbackAddedResourcePlot(pPlot, origOwnerId, origOwnerCity, iX, iY, "FarmResourceAddedToMap");
++    end
++end
++
++function FarmResourceAddedToMap(iX, iY, eImprovement, playerId)
++    -- [修复 P0-01] 同地块操作中/回滚触发的重入事件直接忽略；pcall 保证标记一定被清理
++    if not beginPlotOp(iX, iY) then
++        print("[Agronomist] WARNING: FarmResourceAddedToMap re-entered on plot (" .. tostring(iX) .. "," .. tostring(iY) .. "); skip");
++        return;
++    end
++    local ok, err = pcall(doFarmResourceAddedToMap, iX, iY, eImprovement, playerId);
++    endPlotOp(iX, iY);
++    if not ok then
++        print("[Agronomist] ERROR: FarmResourceAddedToMap failed on plot (" .. tostring(iX) .. "," .. tostring(iY) .. "): " .. tostring(err));
+     end
+ end
+ 
+@@ -312,14 +391,29 @@
+ addGameEvent("FarmResourceGetGoldtoReset", FarmResourceGetGoldtoReset)
+ 
+ function FarmResourceResetOwner(PlayerID,params)
++    -- [修复 P0-02] 同 PlantationResourceResetOwner：单一权威操作完成归属恢复并校验结果
+     local pPlayer = Players[PlayerID];
+-    if pPlayer == nil then return end
+-    if params == nil or params.X == nil or params.Y == nil or params.CityID == nil then return end
++    if pPlayer == nil then print("[Agronomist] ERROR: FarmResourceResetOwner invalid player " .. tostring(PlayerID)); return end
++    if params == nil or type(params.X) ~= 'number' or type(params.Y) ~= 'number' or params.CityID == nil then
++        print("[Agronomist] ERROR: FarmResourceResetOwner invalid params");
++        return;
++    end
+     local pPlot = Map.GetPlot(params.X, params.Y);
+-    if pPlot == nil then return end
+-    local pCity = pPlayer:GetCities():FindID(params.CityID);
+-    if pCity == nil then return end
++    if pPlot == nil then print("[Agronomist] ERROR: FarmResourceResetOwner plot missing"); return end
++    local cities = pPlayer:GetCities();
++    local pCity = cities ~= nil and cities:FindID(params.CityID) or nil;
++    if pCity == nil then print("[Agronomist] ERROR: FarmResourceResetOwner city missing"); return end
++    if pCity.GetOwner ~= nil and pCity:GetOwner() ~= PlayerID then
++        print("[Agronomist] ERROR: FarmResourceResetOwner city does not belong to player; abort");
++        return;
++    end
+     WorldBuilder.CityManager():SetPlotOwner(pPlot, pCity);
++    if pPlot.GetOwner ~= nil then
++        local actualOwner = pPlot:GetOwner();
++        if actualOwner == nil or actualOwner < 0 or actualOwner ~= PlayerID then
++            print("[Agronomist] ERROR: FarmResourceResetOwner failed to restore ownership (owner=" .. tostring(actualOwner) .. ")");
++        end
++    end
+ end
+ 
+ addGameEvent("FarmResourceResetOwner", FarmResourceResetOwner)

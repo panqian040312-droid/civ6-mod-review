@@ -119,6 +119,18 @@ CODE_REVIEW_zh.md             # 代码审查汇总
 - **R4-04（已修）**：历史坐标回退校验数值、地块归属与地块上伟人身份，不通过则打印诊断并放弃。
 - 测试 **48/48 通过**（新增 4 用例，改 2 处旧断言）；补丁 `24..27`；同步 `修复版/工坊上传版/fixes/fixed/mods_src/修复版.zip` 并部署到 C 盘 `Mods\`。完整说明见 `REPORT_zh.md` §十。
 
+
+## 4.6 第六轮：按 Round 5 优先修复清单（2026-12-20 00:20）
+
+依据 `reviews/ROUND5_PRIORITY_FIXES_zh.md`：
+
+- **P0-01（已修）**：`Agronomist.lua` 种植回调按地块加 `_activePlotOps` 重入标记 + `pcall` 保证清理；回滚恢复真实触发前状态（资源 -1、改良 -1、原归属/原无主），不再还原会再次触发 `ImprovementAddedToMap` 的特殊改良。
+- **P0-02（已改为单操作）**：`Agronomist_Interface.lua` 的 `Reset*Plot` 删除退款+PURCHASE 两步请求，只提交一个归属恢复 `EXECUTE_SCRIPT`，全程不改金币；结果在 `*ResetOwner` 内 `SetPlotOwner` 后校验并打日志。
+- **P1-01（已修）**：`BRSPage_Units.lua` `can_sort_units_in_place` 在任一单位/实例缺 ID 或成员 ID 不一致时返回 `false`，走标脏+重建；不再放行。
+- **P1-02（已修）**：`capturePlotOrigin` 有主必须解析到归属城市否则拒绝；无主回滚显式 `SetPlotOwner(false)`。
+- **P2-01/P2-02（已修）**：`GP.lua` 数值统一过 `Ruivo_FiniteNumber`（非 number/NaN/±inf），非法 `maxNum` 回退权重和；`Ruivo_AppliedModules` 差集清理从缓存消失模块的旧属性与位。
+- 测试 **50/50 通过**；补丁 `28..31`；同步 `修复版/工坊上传版/fixes/fixed/mods_src/修复版.zip` 并部署到 C 盘 `Mods\`。完整说明见 `REPORT_zh.md` §十一。
+
 ## 5. 运行环境
 
 见 `evidence/system.md`。要点：Win11 26300，9800X3D，2×16G DDR5-6000 EXPO，RTX 5070 Ti（驱动 32.0.16.2147）+ AMD 核显驱动（32.0.21042.62，`amdxc64.dll` 崩溃来源）并存，Windows 防火墙三档全关，火绒运行中，无 WHEA / 无蓝屏 / 无 NVIDIA 掉驱动。

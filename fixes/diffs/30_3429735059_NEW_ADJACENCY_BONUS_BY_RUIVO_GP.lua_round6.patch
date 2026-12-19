@@ -1,0 +1,161 @@
+--- a/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua
++++ b/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua
+@@ -1,5 +1,13 @@
+ include("RUIVO_STAT_MODULE_GP.lua");
+ 
++-- [修复 P2-01] 数值有限性校验：仅接受有限 number，其余（nil/字符串/表/NaN/±inf）返回 nil
++local function Ruivo_FiniteNumber(v)
++    if type(v) ~= 'number' then return nil end
++    if v ~= v then return nil end -- NaN
++    if v == math.huge or v == -math.huge then return nil end
++    return v
++end
++
+ --============================================================================================================================
+ -- SetProperty事件函数
+     function RuivoADJBonusSetProperty(playerID, kPara)
+@@ -19,19 +27,37 @@
+ 
+         -- [修复 R4-02] 明确合法定义域：计数与倍率缺失/为负时归零；实际值统一饱和到 [0, maxNum]，
+         --             使 _ACTUAL_AMOUNT 与二进制位之和永远一致（不再出现位饱和但原始值仍保留超限/负值）
+-        if iBonus == nil then iBonus = 0 end
+-        if YieldChange == nil then YieldChange = 0 end
++        -- [修复 P2-01] 类型与有限性校验：非 number、NaN、±inf 一律按 0 处理；maxNum 异常时改用二进制权重之和
++        if ID == nil then return end
++        iBonus = Ruivo_FiniteNumber(iBonus) or 0
++        YieldChange = Ruivo_FiniteNumber(YieldChange) or 0
+         if iBonus < 0 then iBonus = 0 end
+         if YieldChange < 0 then YieldChange = 0 end
++        local maxEncode = Ruivo_FiniteNumber(maxNum)
++        if maxEncode == nil or maxEncode < 0 then
++            -- 从实际二进制权重重新求和，避免非法 maxNum 导致比较/截断异常
++            maxEncode = 0
++            if type(Ruivo_BinaryList) == 'table' then
++                for i = 1, #Ruivo_BinaryList do
++                    local w = Ruivo_FiniteNumber(Ruivo_BinaryList[i])
++                    if w ~= nil and w > 0 then maxEncode = maxEncode + w end
++                end
++            end
++        end
+ 
+         -- 记录总数
+         local TotalKey = ID .. '_TOTAL'
+ 
+         -- 计算实际总数（先取整，再饱和到可编码范围）
+         local ActualAmountKey = ID .. '_ACTUAL_AMOUNT'
+-        local ActualAmount = math.floor(iBonus * YieldChange) -- 确保是整数
++        local ActualAmount = iBonus * YieldChange
++        if ActualAmount ~= ActualAmount or ActualAmount == math.huge or ActualAmount == -math.huge then
++            ActualAmount = maxEncode -- 极端乘积溢出按上限处理
++        else
++            ActualAmount = math.floor(ActualAmount) -- 确保是整数
++        end
+         if ActualAmount < 0 then ActualAmount = 0 end
+-        if ActualAmount > maxNum then ActualAmount = maxNum end
++        if ActualAmount > maxEncode then ActualAmount = maxEncode end
+ 
+         -- [修复 MAB-02 / R4-02] 缓存判定同时比较 iBonus 与饱和后的实际值：YieldChange 改变但 iBonus 相同时也要刷新
+         local current = pPlot:GetProperty(TotalKey) or 0
+@@ -67,6 +93,34 @@
+         end
+     end
+ 
++    -- [修复 P2-02] 记录每地块上一轮刷新生效的模块集合；缓存中消失的模块在下一轮刷新时通过差集清理旧属性
++    Ruivo_AppliedModules = Ruivo_AppliedModules or {}
++    function Ruivo_BeginPlotRefresh(iX, iY)
++        return {}
++    end
++    function Ruivo_MarkModuleApplied(tSeen, ID)
++        if tSeen ~= nil and ID ~= nil then tSeen[tostring(ID)] = ID end
++    end
++    function Ruivo_EndPlotRefresh(iX, iY, tSeen)
++        local key = tostring(iX) .. ',' .. tostring(iY)
++        local prev = Ruivo_AppliedModules[key]
++        if prev ~= nil then
++            for k, ID in pairs(prev) do
++                if tSeen == nil or tSeen[k] == nil then
++                    -- 上一轮生效但本轮未再出现（CanDisplay=false 或已从缓存/可显示列表消失）：清除旧属性
++                    if Ruivo_Clear_Plot_Properties ~= nil then
++                        Ruivo_Clear_Plot_Properties(ID, iX, iY)
++                    end
++                end
++            end
++        end
++        if tSeen ~= nil and next(tSeen) ~= nil then
++            Ruivo_AppliedModules[key] = tSeen
++        else
++            Ruivo_AppliedModules[key] = nil
++        end
++    end
++
+     -- [修复 R4-02] 清除某模块在该地块上的全部属性（_TOTAL / _ACTUAL_AMOUNT / 所有二进制位归零）
+     --             用于模块不再满足生效条件（CanDisplay=false）时，避免旧加成残留
+     function Ruivo_Clear_Plot_Properties(ID, iX, iY)
+@@ -129,12 +183,15 @@
+                                         local iY = districtPlot:GetY();
+                                         local targetDistrictType = districtRow.DistrictType --获取目标区域
+                                         local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {} --获取目标区域的模块化相邻加成
++                                        -- [修复 P2-02] 本轮生效模块集合，用于清理已从缓存消失的模块旧属性
++                                        local tSeen = Ruivo_BeginPlotRefresh(iX, iY)
+                                         --遍历此区域对应的相邻加成
+                                         for _, row in ipairs(cachedEntries) do
+                                             local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
+                                             if CanDisplay then
+                                                 local iBonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
+                                                 if iBonus >= 0 then
++                                                    Ruivo_MarkModuleApplied(tSeen, row.ID)
+                                                     Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
+                                                 end
+                                             else
+@@ -142,6 +199,7 @@
+                                                 Ruivo_Clear_Plot_Properties(row.ID, iX, iY)
+                                             end
+                                         end
++                                        Ruivo_EndPlotRefresh(iX, iY, tSeen)
+                                     end
+                                 end
+                             end
+@@ -223,11 +281,13 @@
+                 --获取模块化加成缓存
+                 --遍历本区域对应的相邻加成
+                 local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {}
++                local tSeen = Ruivo_BeginPlotRefresh(iX, iY) -- [修复 P2-02]
+                 for _, row in ipairs(cachedEntries) do
+                     local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
+                     if CanDisplay then
+                         local iBonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
+                         if iBonus >= 0 then
++                            Ruivo_MarkModuleApplied(tSeen, row.ID)
+                             Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
+                         end
+                     else
+@@ -235,6 +295,7 @@
+                         Ruivo_Clear_Plot_Properties(row.ID, iX, iY)
+                     end
+                 end
++                Ruivo_EndPlotRefresh(iX, iY, tSeen)
+ 
+ 
+             end
+@@ -297,11 +358,13 @@
+                                     --获取模块化加成缓存
+                                     --遍历本区域对应的相邻加成
+                                     local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {}
++                                    local tSeen = Ruivo_BeginPlotRefresh(iX, iY) -- [修复 P2-02]
+                                     for _, row in ipairs(cachedEntries) do
+                                         local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
+                                         if CanDisplay then
+                                             local iBonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
+                                             if iBonus >= 0 then
++                                                Ruivo_MarkModuleApplied(tSeen, row.ID)
+                                                 Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
+                                             end
+                                         else
+@@ -309,6 +372,7 @@
+                                             Ruivo_Clear_Plot_Properties(row.ID, iX, iY)
+                                         end
+                                     end
++                                    Ruivo_EndPlotRefresh(iX, iY, tSeen)
+ 
+ 
+                                 end
