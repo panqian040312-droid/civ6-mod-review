@@ -1,0 +1,38 @@
+--- a/1312585482/BRSPage_Units.lua
++++ b/1312585482/BRSPage_Units.lua
+@@ -390,12 +390,17 @@
+ 
+ function sort_units( type, group, parent )
+ 
+-	local i = 0
++	-- [修复 M-04/R2-04] 排序前校验数据/UI 上下文完整；升级后分组成员多于旧 UI 实例时安全中止，避免 nil 解引用
++	if m_kUnitDataReport == nil then return end
+ 	local unit_group = m_kUnitDataReport[group]
+-	
++	if unit_group == nil or unit_group.units == nil then return end
++	if parent == nil or parent.Children == nil then return end
++
++	local i = 0
+ 	for _, unit in spairs( unit_group.units, function( t, a, b ) return unit_sortFunction( parent.Descend, type, t, a, b ) end ) do
+ 		i = i + 1
+ 		local unitInstance = parent.Children[i]
++		if unitInstance == nil then return end
+ 		
+ 		common_unit_fields( unit, unitInstance )
+ 		if unit_group.func then unit_group.func( unit, unitInstance, group, parent, type ) end
+@@ -912,8 +917,13 @@
+ 					if groupInstance == tUnitSort.parent then bParentActive = true; break; end
+ 				end
+ 			end
+-			if bParentActive and tUnitSort.group ~= nil
+-				and m_kUnitDataReport ~= nil and m_kUnitDataReport[tUnitSort.group] ~= nil then
++			local tGroupData = nil;
++			if bParentActive and tUnitSort.group ~= nil and m_kUnitDataReport ~= nil then
++				tGroupData = m_kUnitDataReport[tUnitSort.group];
++			end
++			-- [修复 M-04/R2-04] 只有旧 UI 实例数足以容纳刷新后的分组成员时才原地排序；否则只刷新数据
++			if tGroupData ~= nil and tGroupData.units ~= nil and tUnitSort.parent.Children ~= nil
++				and #tUnitSort.parent.Children >= #tGroupData.units then
+ 				sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
+ 			end
+ 			tUnitSort.type = ""; tUnitSort.group = ""; tUnitSort.parent = nil;

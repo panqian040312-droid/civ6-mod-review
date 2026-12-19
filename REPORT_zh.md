@@ -145,3 +145,21 @@
   robocopy "E:\workbody\文明六mod\修复版" "$env:USERPROFILE\Documents\My Games\Sid Meier's Civilization VI\Mods" /E /XD .git
   ```
   再启动游戏核对 `Database.log`（无 `no such table` / `Error Loading SQL`）与 `Lua.log`（无 Agronomist Runtime Error）；联机好友同步新的 `修复版.zip`。
+
+## 九、第四轮：按第三轮共识文档继续修复残项（2026-12-19 23:10）
+
+依据 `reviews/MERGED_ROUND2_3_CONSENSUS_zh.md`（M-01…M-07）与 `ROUND2_COMMIT_72704cc_STATIC_REVIEW_zh.md`（R2-01…R2-08），在 round3（`7084771`）之上再修 3 项（4 个文件，补丁 `20..23`）：
+
+| 共识编号 | 处理 | 改动 |
+|---|---|---|
+| M-02 / R2-02 伟人坐标来源 | 已修（优先实时，单位不在时回退） | `gpActivationPlot(pPlayer, individualId, unitId)`：先用激活事件的 `unitId` 经 `Players[owner]:GetUnits():FindID(unitId)` 取伟人实时坐标；单位已被消耗/无效时回退原 `x/y` 属性。两文件共 8 个调用点改传 `unitId`。新增 `test_activation_prefers_live_unit_position` |
+| M-05 / R2-05 之 MAB-02 | 已修（仅此项；MAB-01/03 仍待数据） | `Ruivo_Zip_SetProperty` 缓存判定由 `current == iBonus` 改为 `current == iBonus and currentActual == floor(iBonus*YieldChange)`；`YieldChange` 10→20 且 `iBonus` 相同时也会刷新 `_TOTAL/_ACTUAL_AMOUNT` 和二进制位；参数完全相同时仍不重复写。`test_gp_zip_same_bonus_stale` 改为新断言 |
+| M-04 / R2-04 BRS 排序上下文 | 已修（边界防护） | `sort_units` 增加数据/`parent.Children` 判空与 `unitInstance == nil` 中止；`UnitUpgraded` 回调仅在 `#parent.Children >= #tGroupData.units` 时原地排序，实例不足只 `UpdateUnitsData()` 刷新并清空 `tUnitSort`。新增 `test_units_upgraded_children_insufficient` |
+| M-03 / R2-03 / R2-07 原子性 | 保留（需游戏内验证） | 前置校验/恢复桥检查 round2/3 已完成；`Cities.GetPlotPurchaseCity` 只能在 `SetPlotOwner(pPlot,false)` 之后才返回可购买城市（改前地块已属玩家会返回 nil），不能作为前置校验；无事务回滚，保持现状 |
+| M-01 / R2-01 | round3 已修，本轮未改 | 事件挂起 + `LoadGameViewStateDone` / `PlayerTurnActivated` 补注册 |
+| M-06 / M-07 | 保持（离线已验，运行时待实测） | 标签映射四组合通过；RLL 缺事件/控件保留告警并跳过 |
+| MAB-01 / MAB-03 / MAB-06 | 不改（待数据/实测） | 同第三轮 |
+
+**测试**：`python E://workbody//文明六mod//测试//run_all.py` → **44/44 通过**（Static 5 + SQL 5 + Agronomist 10 + RUIVO 12 + BRS 12）。
+**同步**：`修复版\`、`工坊上传版\`（第四轮 4 文件 + 3 个 modinfo 描述补记）、`github_repo\fixes\fixed`、`mods_src`、`修复版.zip`、补丁 `20..23`。
+**部署**：`修复版\` 三个 Mod 已复制到 `C://Users//RailG//Documents//My Games\Sid Meier's Civilization VI\Mods\`（C 盘 Mods 此前仍是 round2，现已含 round3+round4）；工坊原版 3 个 `.modinfo` 保持 `.disabled`。进对局后的 `Lua.log`/`Database.log` 仍待实测。

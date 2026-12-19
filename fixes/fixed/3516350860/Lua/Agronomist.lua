@@ -41,8 +41,19 @@ local function gpIndex(id)
     return row.Index;
 end
 -- [修复 AG-03/AG-04] 伟人激活时读取玩家属性坐标；坐标可能为 nil（事件桥缺失/未移动），统一判空
-local function gpActivationPlot(pPlayer, individualId)
+local function gpActivationPlot(pPlayer, individualId, unitId)
     if pPlayer == nil then return nil, nil, nil end
+    -- [修复 M-02/R2-02] 优先从激活事件的 unitId 实时取伟人当前位置；单位已不在时回退到移动事件写入的玩家属性
+    if unitId ~= nil then
+        local pUnit = pPlayer:GetUnits():FindID(unitId);
+        if pUnit ~= nil then
+            local ux, uy = pUnit:GetX(), pUnit:GetY();
+            if ux ~= nil and uy ~= nil then
+                local pUnitPlot = Map.GetPlot(ux, uy);
+                if pUnitPlot ~= nil then return pUnitPlot, ux, uy end
+            end
+        end
+    end
     local X = pPlayer:GetProperty(individualId .. 'x');
     local Y = pPlayer:GetProperty(individualId .. 'y');
     if X == nil or Y == nil then return nil, nil, nil end
@@ -87,7 +98,7 @@ local MARCUS_GAVIUS_APICIUS_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_MARCUS_GAVI
 function MarcusGaviusApiciusActivated(unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
     if MARCUS_GAVIUS_APICIUS_INDEX ~= nil and greatPersonIndividualId == MARCUS_GAVIUS_APICIUS_INDEX then
         local pPlayer = Players[unitOwner];
-        local pPlot = gpActivationPlot(pPlayer, greatPersonIndividualId);
+        local pPlot = gpActivationPlot(pPlayer, greatPersonIndividualId, unitId);
         local Resource = plotResource(pPlot);
         if pPlayer == nil or Resource == nil then return end
         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY') then
@@ -112,7 +123,7 @@ local LU_YU_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_LU_YU');
 function LuYuUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
     if LU_YU_INDEX ~= nil and greatPersonIndividualId == LU_YU_INDEX then
         local pPlayer = Players[unitOwner];
-        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
+        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId, unitId);
         local Resource = plotResource(pPlot);
         if pPlayer == nil or pPlot == nil or Resource == nil then return end
         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY') then
@@ -182,7 +193,7 @@ local CHEN_ZHENLONG_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_CHEN_ZHENLONG');
 function ChenZhenlongUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
     if CHEN_ZHENLONG_INDEX ~= nil and greatPersonIndividualId == CHEN_ZHENLONG_INDEX then
         local pPlayer = Players[unitOwner];
-        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
+        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId, unitId);
         local Resource = plotResource(pPlot);
         if pPlayer == nil or pPlot == nil or Resource == nil then return end
         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY' or Resource.ResourceClassType == 'RESOURCECLASS_BONUS') then
@@ -263,7 +274,7 @@ local LOUIS_PASTEUR_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_LOUIS_PASTEUR');
 function LouisPasteurUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
     if LOUIS_PASTEUR_INDEX ~= nil and greatPersonIndividualId == LOUIS_PASTEUR_INDEX then
         local pPlayer = Players[unitOwner];
-        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
+        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId, unitId);
         if pPlayer == nil or pPlot == nil then return end
         local pCity = Cities.GetPlotPurchaseCity(pPlot);
         if pCity == nil then return end

@@ -267,7 +267,7 @@ end
 function UpdateUnitsData()
 	print("UpdateUnitsData");
 	Timer1Start();
-	m_kUnitDataReport = GetDataUnits();
+	m_kUnitDataReport = GetDataUnits() or {}; -- [修复 round3 BRS-11] GetDataUnits 可能返回 nil（无效玩家），归一为空表
 	Timer1Tick("UpdateUnitsData");
 	g_DirtyFlag.UNITS = false;
 end
@@ -390,12 +390,17 @@ end
 
 function sort_units( type, group, parent )
 
-	local i = 0
+	-- [修复 M-04/R2-04] 排序前校验数据/UI 上下文完整；升级后分组成员多于旧 UI 实例时安全中止，避免 nil 解引用
+	if m_kUnitDataReport == nil then return end
 	local unit_group = m_kUnitDataReport[group]
-	
+	if unit_group == nil or unit_group.units == nil then return end
+	if parent == nil or parent.Children == nil then return end
+
+	local i = 0
 	for _, unit in spairs( unit_group.units, function( t, a, b ) return unit_sortFunction( parent.Descend, type, t, a, b ) end ) do
 		i = i + 1
 		local unitInstance = parent.Children[i]
+		if unitInstance == nil then return end
 		
 		common_unit_fields( unit, unitInstance )
 		if unit_group.func then unit_group.func( unit, unitInstance, group, parent, type ) end
@@ -801,6 +806,7 @@ function ViewUnitsPage()
 	print("ViewUnitsPage");
 	
 	if g_DirtyFlag.UNITS then UpdateUnitsData(); end
+	if m_kUnitDataReport == nil then m_kUnitDataReport = {}; end -- [修复 round3 BRS-11]
 
 	ResetTabForNewPageContent();
 	tUnitSort.parent = nil;
@@ -903,14 +909,24 @@ function InitializeUnits()
 			if ContextPtr:IsHidden() then return; end
 			-- refresh data and re-sort group which upgraded unit was from
 			UpdateUnitsData();
-			-- [修复 BRS-10] 只有排序上下文完整、分组仍存在时才调用 sort_units；
-			--               否则（外部途径升级/读完档上下文失效）只刷新数据，避免 parent/group nil 解引用
-			if tUnitSort.parent ~= nil and tUnitSort.group ~= nil
-				and m_kUnitDataReport ~= nil and m_kUnitDataReport[tUnitSort.group] ~= nil then
-				sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
-			else
-				tUnitSort.type = ""; tUnitSort.group = ""; tUnitSort.parent = nil;
+			-- [修复 BRS-10 / round3] 只有排序上下文完整、分组仍存在，且 parent 仍是当前页面活跃分组时才 sort_units；
+			--               否则（外部途径升级/切换标签/读完档上下文失效）只刷新数据，并清空一次性的排序上下文
+			local bParentActive = false;
+			if m_uiGroups ~= nil and tUnitSort.parent ~= nil then
+				for _, groupInstance in ipairs( m_uiGroups ) do
+					if groupInstance == tUnitSort.parent then bParentActive = true; break; end
+				end
 			end
+			local tGroupData = nil;
+			if bParentActive and tUnitSort.group ~= nil and m_kUnitDataReport ~= nil then
+				tGroupData = m_kUnitDataReport[tUnitSort.group];
+			end
+			-- [修复 M-04/R2-04] 只有旧 UI 实例数足以容纳刷新后的分组成员时才原地排序；否则只刷新数据
+			if tGroupData ~= nil and tGroupData.units ~= nil and tUnitSort.parent.Children ~= nil
+				and #tUnitSort.parent.Children >= #tGroupData.units then
+				sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
+			end
+			tUnitSort.type = ""; tUnitSort.group = ""; tUnitSort.parent = nil;
 		end );
 end
 

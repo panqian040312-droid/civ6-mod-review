@@ -2,7 +2,7 @@
 <Mod id="de7af20f-843f-4a69-b32a-136af6fb2115" version="1">
   <Properties>
     <Name>Loc_C_AgriculturalDistrict_Name</Name>
-    <Description>Loc_C_AgriculturalDistrict_Desc Round 2 (static review follow-up): null/validity guards for players, plots, resources, coordinates, params and actor indices in the Lua handlers; validate plot state and restore-bridge availability BEFORE modifying the plot; dynamic lookup of the optional ExposedMembers.GameEvents bridge with a one-time warning; modinfo typo LoadingOrder-&gt;LoadOrder (Database_Early).</Description>
+    <Description>Loc_C_AgriculturalDistrict_Desc Round 2 (static review follow-up): null/validity guards for players, plots, resources, coordinates, params and actor indices in the Lua handlers; validate plot state and restore-bridge availability BEFORE modifying the plot; dynamic lookup of the optional ExposedMembers.GameEvents bridge with a one-time warning; modinfo typo LoadingOrder-&gt;LoadOrder (Database_Early). Round 4: great-person activation prefers the live unit position from the activation event unitId and falls back to stored plot properties only when the unit no longer exists.</Description>
     <Created>1751634161</Created>
     <Teaser>Loc_C_AgriculturalDistrict_Teaser</Teaser>
     <Authors>Loc_C_AgriculturalDistrict_Author</Authors>

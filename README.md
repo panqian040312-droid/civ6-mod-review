@@ -99,6 +99,15 @@ CODE_REVIEW_zh.md             # 代码审查汇总
 - SQL 实测：原版 `FrontEndLoad.sql` 复现 `no such table: GlobalParameters`、`Beliefs.sql` 复现 `no such table: BeliefsSortIndex`；修复版 16 个 Gameplay SQL 文件完整序列 0 失败，`AlcoholResources.sql` 重复执行幂等，`RUIVO_MODULAR_ADJACENCY_BONUS_ABLED='1'` 由 MAB Core 的 InGame SQL 写入。
 - 仍未改：MAB-01/02/03、MAB-06、本地化 UNIQUE 噪音、上游非标准 XML 2 处、3429 modinfo 两个不存在的 `<Files>` 条目、重复 action ID。
 
+
+## 4.4 第四轮：按第三轮共识文档继续修复（2026-12-19 23:10）
+
+- **M-02/R2-02**（已修）：`gpActivationPlot(..., unitId)` 优先用激活事件 `unitId` 取伟人单位实时坐标，单位已被消耗/无效时回退属性 `x/y`（两文件 8 个调用点）。
+- **MAB-02**（已修）：`Ruivo_Zip_SetProperty` 缓存判定改为同时比较 `iBonus` 与 `floor(iBonus*YieldChange)`，`YieldChange` 变化会刷新 `_ACTUAL_AMOUNT` 与二进制位；完全相同时仍命中缓存。
+- **M-04/R2-04**（已修边界）：`sort_units` 判空 + `unitInstance == nil` 中止；`UnitUpgraded` 要求 `#parent.Children >= #units` 才原地排序，否则只刷新数据并清空上下文。
+- **保留**：M-03/R2-07 原子性（`GetPlotPurchaseCity` 在改地块前不可用；无事务回滚，需实测）；MAB-01/03/06；M-06/M-07 运行时验证。
+- 离线测试现为 **44/44 通过**（新增 `test_activation_prefers_live_unit_position`、`test_units_upgraded_children_insufficient`，MAB-02 用例改为新断言）；补丁 `20..23`；已同步 `修复版/工坊上传版/fixes/fixed/mods_src/修复版.zip`，并部署到 C 盘游戏 `Mods\`。
+
 ## 5. 运行环境
 
 见 `evidence/system.md`。要点：Win11 26300，9800X3D，2×16G DDR5-6000 EXPO，RTX 5070 Ti（驱动 32.0.16.2147）+ AMD 核显驱动（32.0.21042.62，`amdxc64.dll` 崩溃来源）并存，Windows 防火墙三档全关，火绒运行中，无 WHEA / 无蓝屏 / 无 NVIDIA 掉驱动。

@@ -20,17 +20,17 @@ include("RUIVO_STAT_MODULE_GP.lua");
         -- 记录总数
         local TotalKey = ID .. '_TOTAL'
 
-        --如果当前值与要set的值相同则跳过
-        local current = pPlot:GetProperty(TotalKey) or 0
-        if current == iBonus then return end
-
-        pPlot:SetProperty(TotalKey, iBonus)
-        --print(TotalKey, tostring(pPlot:GetProperty(TotalKey))) -- 输出检查
-
         -- 计算实际总数
         local ActualAmountKey = ID .. '_ACTUAL_AMOUNT'
         local ActualAmount = iBonus * YieldChange
         ActualAmount = math.floor(ActualAmount) -- 确保是整数
+
+        -- [修复 MAB-02] 缓存判定同时比较 iBonus 与换算后的实际值：YieldChange 改变但 iBonus 相同时也要刷新
+        local current = pPlot:GetProperty(TotalKey) or 0
+        local currentActual = pPlot:GetProperty(ActualAmountKey)
+        if current == iBonus and currentActual == ActualAmount then return end
+
+        pPlot:SetProperty(TotalKey, iBonus)
         pPlot:SetProperty(ActualAmountKey, ActualAmount)
         --print(ActualAmountKey, tostring(pPlot:GetProperty(ActualAmountKey))) -- 输出检查
 
@@ -73,48 +73,51 @@ include("RUIVO_STAT_MODULE_GP.lua");
         --遍历所有玩家，并且只会遍历 活着的 主流文明 的玩家，不包括城邦和蛮子
         for _, pPlayer in ipairs(kPlayers) do
             local playerID = pPlayer:GetID()
-            local CivilizationType = PlayerConfigurations[playerID]:GetCivilizationTypeName();
-            local LeaderType = PlayerConfigurations[playerID]:GetLeaderTypeName();
-            local cities = pPlayer:GetCities(); -- 获取玩家所有城市
-
-            --=================================================================================
-            --遍历所有城市
-                for indexKey, pCity in cities:Members() do
-                    --遍历所有区域
-                    local CityDistricts = pCity:GetDistricts();
-                    local DistrictsNum = CityDistricts:GetNumDistricts();
-                    local DistrictsIndex = DistrictsNum - 1;
-                    for DistrictIndex = 0, DistrictsIndex do
-                        local district = CityDistricts:GetDistrictByIndex(DistrictIndex);
-                        --区域建成
-                        if district ~= nil and district:IsComplete() then
-                            local iDistrictType = district:GetType();
-                            local districtPlot = Map.GetPlot(district:GetX(), district:GetY());
-                            local iX = districtPlot:GetX();
-                            local iY = districtPlot:GetY();
-                            local targetDistrictType = GameInfo.Districts[iDistrictType].DistrictType --获取目标区域
-                            
-                            local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {} --获取目标区域的模块化相邻加成
-                            --遍历此区域对应的相邻加成
-                            for _, row in ipairs(cachedEntries) do
-                                -- 判断模块
-                                local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
-                                --开始统计
-                                if CanDisplay then
-                                    local iBonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
-                                    if iBonus >= 0 then
-                                        Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
+            local pConfig = PlayerConfigurations[playerID]; -- [修复 round3] 配置缺失跳过
+            if pConfig ~= nil then
+                local CivilizationType = pConfig:GetCivilizationTypeName();
+                local LeaderType = pConfig:GetLeaderTypeName();
+                local cities = pPlayer:GetCities(); -- 获取玩家所有城市
+                if cities ~= nil then
+                    --=================================================================================
+                    --遍历所有城市
+                    for indexKey, pCity in cities:Members() do
+                        --遍历所有区域
+                        local CityDistricts = pCity:GetDistricts();
+                        if CityDistricts ~= nil then
+                            local DistrictsNum = CityDistricts:GetNumDistricts();
+                            for DistrictIndex = 0, DistrictsNum - 1 do
+                                local district = CityDistricts:GetDistrictByIndex(DistrictIndex);
+                                --区域建成
+                                if district ~= nil and district:IsComplete() then
+                                    local iDistrictType = district:GetType();
+                                    local districtPlot = Map.GetPlot(district:GetX(), district:GetY());
+                                    local districtRow = GameInfo.Districts[iDistrictType];
+                                    -- [修复 round3] 地块/区域行缺失时跳过，避免 nil 解引用
+                                    if districtPlot ~= nil and districtRow ~= nil then
+                                        local iX = districtPlot:GetX();
+                                        local iY = districtPlot:GetY();
+                                        local targetDistrictType = districtRow.DistrictType --获取目标区域
+                                        local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {} --获取目标区域的模块化相邻加成
+                                        --遍历此区域对应的相邻加成
+                                        for _, row in ipairs(cachedEntries) do
+                                            local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
+                                            if CanDisplay then
+                                                local iBonus = StatsModule_For_GP(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
+                                                if iBonus >= 0 then
+                                                    Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
+                                                end
+                                            end
+                                        end
                                     end
                                 end
                             end
                         end
-
                     end
+                    --=================================================================================
                 end
-            --=================================================================================
-
+            end
         end
-    
     end
 
 --遍历所有主流存活文明玩家
@@ -179,8 +182,10 @@ include("RUIVO_STAT_MODULE_GP.lua");
                 local playerID = district:GetOwner()
                 local pCity = Cities.GetPlotPurchaseCity(districtPlot)
                 if not pCity then return end
-                local CivilizationType = PlayerConfigurations[playerID]:GetCivilizationTypeName()
-                local LeaderType = PlayerConfigurations[playerID]:GetLeaderTypeName()
+                local pConfig = PlayerConfigurations[playerID]
+                if pConfig == nil then return end
+                local CivilizationType = pConfig:GetCivilizationTypeName()
+                local LeaderType = pConfig:GetLeaderTypeName()
 
                 --获取模块化加成缓存
                 --遍历本区域对应的相邻加成
@@ -248,8 +253,10 @@ include("RUIVO_STAT_MODULE_GP.lua");
                                     local playerID = district:GetOwner()
                                     local pCity = Cities.GetPlotPurchaseCity(districtPlot)
                                     if not pCity then return end
-                                    local CivilizationType = PlayerConfigurations[playerID]:GetCivilizationTypeName()
-                                    local LeaderType = PlayerConfigurations[playerID]:GetLeaderTypeName()
+                                    local pConfig = PlayerConfigurations[playerID]
+                                    if pConfig == nil then return end
+                                    local CivilizationType = pConfig:GetCivilizationTypeName()
+                                    local LeaderType = pConfig:GetLeaderTypeName()
 
                                     --获取模块化加成缓存
                                     --遍历本区域对应的相邻加成

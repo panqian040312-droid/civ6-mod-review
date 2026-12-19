@@ -1,23 +1,39 @@
 include "Agronomist_Interface"
 
 --Utils = ExposedMembers.DLHD.Utils;
--- [修复 CR-06/AG-05] 事件桥由外部框架提供（DLHD/HD 系列）；改为每次动态获取，缺失仅告警一次，
---                    框架晚于本脚本初始化时也能正常注册；不中断后续脚本。
+-- [修复 CR-06/AG-05] 事件桥由外部框架提供（DLHD/HD 系列）：每次动态获取；
+--                    加载时桥尚未就绪的事件先挂起，等 LoadGameViewStateDone / PlayerTurnActivated 补注册；
+--                    始终缺失时只告警一次，不中断后续脚本。
 GameEvents = ExposedMembers.GameEvents or {};
 local _bridgeWarned = false;
-local function addGameEvent(name, fn)
+local _pendingGameEvents = {};
+local function flushPendingGameEvents()
     local ge = ExposedMembers.GameEvents;
-    if ge ~= nil then
-        GameEvents = ge;
-        if ge[name] ~= nil and ge[name].Add ~= nil then ge[name].Add(fn); return; end
-    elseif GameEvents[name] ~= nil and GameEvents[name].Add ~= nil then
-        GameEvents[name].Add(fn); return;
-    end
-    if not _bridgeWarned then
-        _bridgeWarned = true;
-        print("[Agronomist] WARNING: ExposedMembers.GameEvents is missing; event-bridge abilities are disabled.");
+    if ge == nil then return end
+    GameEvents = ge;
+    for i = #_pendingGameEvents, 1, -1 do
+        local pending = _pendingGameEvents[i];
+        if ge[pending.name] ~= nil and ge[pending.name].Add ~= nil then
+            ge[pending.name].Add(pending.fn);
+            table.remove(_pendingGameEvents, i);
+        end
     end
 end
+local function addGameEvent(name, fn)
+    local ge = ExposedMembers.GameEvents;
+    if ge ~= nil and ge[name] ~= nil and ge[name].Add ~= nil then
+        GameEvents = ge;
+        ge[name].Add(fn);
+        return;
+    end
+    table.insert(_pendingGameEvents, { name = name, fn = fn });
+    if not _bridgeWarned then
+        _bridgeWarned = true;
+        print("[Agronomist] WARNING: ExposedMembers.GameEvents is missing event '" .. tostring(name) .. "'; event-bridge abilities are deferred.");
+    end
+end
+if Events.LoadGameViewStateDone ~= nil then Events.LoadGameViewStateDone.Add(flushPendingGameEvents); end
+if Events.PlayerTurnActivated ~= nil then Events.PlayerTurnActivated.Add(flushPendingGameEvents); end
 -- [修复 AG-08] GameInfo 条目安全取 Index
 local function gpIndex(id)
     local row = GameInfo.GreatPersonIndividuals[id];
@@ -25,8 +41,19 @@ local function gpIndex(id)
     return row.Index;
 end
 -- [修复 AG-03/AG-04] 伟人激活时读取玩家属性坐标；坐标可能为 nil（事件桥缺失/未移动），统一判空
-local function gpActivationPlot(pPlayer, individualId)
+local function gpActivationPlot(pPlayer, individualId, unitId)
     if pPlayer == nil then return nil, nil, nil end
+    -- [修复 M-02/R2-02] 优先从激活事件的 unitId 实时取伟人当前位置；单位已不在时回退到移动事件写入的玩家属性
+    if unitId ~= nil then
+        local pUnit = pPlayer:GetUnits():FindID(unitId);
+        if pUnit ~= nil then
+            local ux, uy = pUnit:GetX(), pUnit:GetY();
+            if ux ~= nil and uy ~= nil then
+                local pUnitPlot = Map.GetPlot(ux, uy);
+                if pUnitPlot ~= nil then return pUnitPlot, ux, uy end
+            end
+        end
+    end
     local X = pPlayer:GetProperty(individualId .. 'x');
     local Y = pPlayer:GetProperty(individualId .. 'y');
     if X == nil or Y == nil then return nil, nil, nil end
@@ -71,7 +98,7 @@ local MARCUS_GAVIUS_APICIUS_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_MARCUS_GAVI
 function MarcusGaviusApiciusActivated(unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
     if MARCUS_GAVIUS_APICIUS_INDEX ~= nil and greatPersonIndividualId == MARCUS_GAVIUS_APICIUS_INDEX then
         local pPlayer = Players[unitOwner];
-        local pPlot = gpActivationPlot(pPlayer, greatPersonIndividualId);
+        local pPlot = gpActivationPlot(pPlayer, greatPersonIndividualId, unitId);
         local Resource = plotResource(pPlot);
         if pPlayer == nil or Resource == nil then return end
         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY') then
@@ -96,7 +123,7 @@ local LU_YU_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_LU_YU');
 function LuYuUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
     if LU_YU_INDEX ~= nil and greatPersonIndividualId == LU_YU_INDEX then
         local pPlayer = Players[unitOwner];
-        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
+        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId, unitId);
         local Resource = plotResource(pPlot);
         if pPlayer == nil or pPlot == nil or Resource == nil then return end
         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY') then
@@ -166,7 +193,7 @@ local CHEN_ZHENLONG_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_CHEN_ZHENLONG');
 function ChenZhenlongUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
     if CHEN_ZHENLONG_INDEX ~= nil and greatPersonIndividualId == CHEN_ZHENLONG_INDEX then
         local pPlayer = Players[unitOwner];
-        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
+        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId, unitId);
         local Resource = plotResource(pPlot);
         if pPlayer == nil or pPlot == nil or Resource == nil then return end
         if (Resource.ResourceClassType == 'RESOURCECLASS_LUXURY' or Resource.ResourceClassType == 'RESOURCECLASS_BONUS') then
@@ -247,7 +274,7 @@ local LOUIS_PASTEUR_INDEX = gpIndex('GREAT_PERSON_INDIVIDUAL_LOUIS_PASTEUR');
 function LouisPasteurUnitGreatPersonActivated (unitOwner, unitId, greatPersonClassId, greatPersonIndividualId)
     if LOUIS_PASTEUR_INDEX ~= nil and greatPersonIndividualId == LOUIS_PASTEUR_INDEX then
         local pPlayer = Players[unitOwner];
-        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId);
+        local pPlot, X, Y = gpActivationPlot(pPlayer, greatPersonIndividualId, unitId);
         if pPlayer == nil or pPlot == nil then return end
         local pCity = Cities.GetPlotPurchaseCity(pPlot);
         if pCity == nil then return end

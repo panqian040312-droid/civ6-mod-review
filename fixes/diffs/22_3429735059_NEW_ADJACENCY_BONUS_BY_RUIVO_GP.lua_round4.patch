@@ -1,0 +1,27 @@
+--- a/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua
++++ b/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua
+@@ -20,17 +20,17 @@
+         -- 记录总数
+         local TotalKey = ID .. '_TOTAL'
+ 
+-        --如果当前值与要set的值相同则跳过
+-        local current = pPlot:GetProperty(TotalKey) or 0
+-        if current == iBonus then return end
+-
+-        pPlot:SetProperty(TotalKey, iBonus)
+-        --print(TotalKey, tostring(pPlot:GetProperty(TotalKey))) -- 输出检查
+-
+         -- 计算实际总数
+         local ActualAmountKey = ID .. '_ACTUAL_AMOUNT'
+         local ActualAmount = iBonus * YieldChange
+         ActualAmount = math.floor(ActualAmount) -- 确保是整数
++
++        -- [修复 MAB-02] 缓存判定同时比较 iBonus 与换算后的实际值：YieldChange 改变但 iBonus 相同时也要刷新
++        local current = pPlot:GetProperty(TotalKey) or 0
++        local currentActual = pPlot:GetProperty(ActualAmountKey)
++        if current == iBonus and currentActual == ActualAmount then return end
++
++        pPlot:SetProperty(TotalKey, iBonus)
+         pPlot:SetProperty(ActualAmountKey, ActualAmount)
+         --print(ActualAmountKey, tostring(pPlot:GetProperty(ActualAmountKey))) -- 输出检查
+ 
