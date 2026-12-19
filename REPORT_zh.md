@@ -33,7 +33,7 @@
 
 ### 3) `3516350860\Lua\Agronomist.lua`
 - 原：第 4 行 `GameEvents = ExposedMembers.GameEvents;`，第 29 行 `GameEvents.GreatPersonUnitMoveCompleteSwitch.Add(...)`
-  - 实测 15 个已装 Mod 里**没有任何一个**提供 `ExposedMembers.GameEvents`（该 Mod 注释里的 `ExposedMembers.DLHD.Utils`、modinfo 里 `ActionCriteria HD` 指向的 `521b8777…` 是 HD/和而不同框架，均未安装）
+  - 实测当时已装的 15 个 Mod 里**没有任何一个**提供 `ExposedMembers.GameEvents`（该 Mod 注释里的 `ExposedMembers.DLHD.Utils`、modinfo 里 `ActionCriteria HD` 指向的 `521b8777…` 是 HD/和而不同框架，均未安装）
   - 结果：第 29 行报 `attempt to index a nil value`，**整个脚本从这里中断**，后面 6 个伟人能力（马库斯、陆羽、陈振龙、巴斯德等）的事件注册全部没有执行
 - 改：
   - `GameEvents = ExposedMembers.GameEvents or {};`
@@ -83,6 +83,15 @@
 
 ## 五、局限（务必看）
 
-- 本轮修掉的是**确定的加载期/脚本层错误**（两条 SQL、两处 Lua 中断/刷屏）。它们和「30 次运行期崩溃（EXCEPTION_ACCESS_VIOLATION / 堆损坏）」之间有相关性，但**没有证据证明是直接原因**；崩溃位置每次调用栈都不同，更像是多种 Mod 叠加或文件损坏。
-- 修复后如果还崩，下一步建议按上一轮顺序做：① 只开「修复版 3429 + 农庄 + 必要前置」其它 Mod 全关试一局；② 还是崩就把农庄也关掉（它声明不支持联机，联机优先排除它）；③ 仍崩再关 3856548311（Civ6 Performance）等，并做 Steam 完整性校验。
+- 本轮修掉的是**确定的加载期/脚本层错误**（两条 SQL、两处 Lua 中断/刷屏）。它们和「32 次运行期崩溃（截至 21:18，EXCEPTION_ACCESS_VIOLATION / 堆损坏）」之间有相关性，但**没有证据证明是直接原因**；崩溃位置每次调用栈都不同，更像是多种 Mod 叠加或文件损坏。
+- 修复后如果还崩，下一步建议按上一轮顺序做：① 只开「修复版 3429 + 农庄 + 必要前置」其它 Mod 全关试一局；② 还是崩就把农庄也关掉（它声明不支持联机，联机优先排除它）；③ 仍崩再关其它大改/合集类（`2649883604` 大合集、`3528057493` 夏宫、`3836554760` 股票等）；`3856548311` Civ6 Performance、`2460661464` Quick Deals、`2266952591` Extended Policy Cards、`2801524542` WAF PPK 这 4 个你已退订。
 - 修复只基于静态审查 + 现有日志，未在本机开游戏实测（你的对局正在运行）。
+
+## 六、部署记录（2026-12-19 22:20，已执行）
+
+1. `文明六mod\修复版\3429735059`、`3516350860` 已复制到 `C://Users//RailG//Documents//My Games\Sid Meier's Civilization VI\Mods\`。
+2. **实测修正**：只把 `Mods.sqlite` 里工坊原版标 `Disabled=1`、并让本地同 Mod id 副本启用，**不够** —— 游戏虽发现本地副本（新扫入 ModRowId 59/60，已启用），但 22:19 首启时加载文件仍走工坊路径（日志 `Error parsing E:/.../workshop/.../3429735059/Localization/...`，`GlobalParameters` 报错仍在）。同 Mod id 两份共存时框架仍按旧（工坊）记录解析文件。
+3. **实际处理**：备份并改名工坊原版两个 `.modinfo` → `*.modinfo.disabled`（备份在 `文明六mod\备份\工坊原版modinfo\`），让扫描器不再发现工坊版；22:20:55 重启后 `Modding.log`：`Deleted 2 mods / Discovered 0 mods`，`Mods.sqlite` 只剩本地两条（Disabled=0），Modding 日志中工坊路径引用 0 次、3429 全部走本地路径。
+4. **启动验证（主菜单）**：`Database.log` 中 `no such table: GlobalParameters`、`no such table: BeliefsSortIndex`、`Error Loading SQL` **全部消失**，仅剩既有的 66 条 Localization UNIQUE 文本重复噪音（已知不改）；`Lua.log` 无 Runtime Error。进对局后的 `Agronomist` 相关复核见后续日志。
+5. **好友同步**：好友必须**取消订阅**工坊原版这两个（或同样把原版两个 `.modinfo` 改名），再把 `修复版.zip` 解压到他的 `Mods\`。只靠游戏内"禁用"原版会因为同 ID 仍被工坊路径顶掉。
+6. **回滚**：删 `Mods\` 下两个文件夹，把两个 `*.modinfo.disabled` 改回 `.modinfo`，恢复 `文明六mod\备份\Mods.sqlite.bak-20261219-2218` 即可。
