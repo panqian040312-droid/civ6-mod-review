@@ -52,3 +52,15 @@
 ## 四、说明
 - 上传包内容随 Round 6 修复同步（4 个文件：`Agronomist.lua`、`Agronomist_Interface.lua`、`NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua`、`BRSPage_Units.lua` 采用最新版）。
 - `ManorDistrict_Fixed` 的 modinfo 仍保留 `SupportsMultiplayer=0` 声明（原作者设定），联机时若出现异常可单独先关掉它排查。
+
+## 五、已上传的创意工坊条目（2026-12-20 00:48–00:53 完成）
+
+| 工坊 PublishedFileID | 标题 | 上传包 | 可见性 / 标签 |
+|---|---|---|---|
+| `3859030145` | [Future is Now] Modular Adjacency Bonuses - Core (Community Fix) | `MAB_Core_Fixed` | Friends Only / Gameplay |
+| `3859031673` | Manor District and Great Agriculturalist (Community Fix) | `ManorDistrict_Fixed` | Friends Only / Gameplay |
+| `3859033806` | Better Report Screen (UI) (Community Fix) | `BetterReportScreen_Fixed` | Friends Only / UI |
+
+条目链接格式：`https://steamcommunity.com/sharedfiles/filedetails/?id=<ID>`（Friends Only 需登录上传账号/好友关系才能查看）。
+
+后续步骤：让好友先取消订阅原版 `3429735059`、`3516350860`、`1312585482`，再订阅上面三个新条目（Friends Only 需先互为 Steam 好友）；你自己继续用本地 `Mods\` 里的修复版即可，或退订原版后订阅自己上传的条目（订阅自己的之前记得先把本地同 ID 文件夹移走，避免同 ID 两份冲突）。
