@@ -43,9 +43,10 @@ end
 -- [修复 AG-03/AG-04] 伟人激活时读取玩家属性坐标；坐标可能为 nil（事件桥缺失/未移动），统一判空
 local function gpActivationPlot(pPlayer, individualId, unitId)
     if pPlayer == nil then return nil, nil, nil end
-    -- [修复 M-02/R2-02] 优先从激活事件的 unitId 实时取伟人当前位置；单位已不在时回退到移动事件写入的玩家属性
+    -- [修复 M-02/R2-02] 优先从激活事件的 unitId 实时取伟人当前位置；单位已不在时才考虑历史坐标
     if unitId ~= nil then
-        local pUnit = pPlayer:GetUnits():FindID(unitId);
+        local units = pPlayer:GetUnits();
+        local pUnit = units ~= nil and units:FindID(unitId) or nil;
         if pUnit ~= nil then
             local ux, uy = pUnit:GetX(), pUnit:GetY();
             if ux ~= nil and uy ~= nil then
@@ -54,10 +55,37 @@ local function gpActivationPlot(pPlayer, individualId, unitId)
             end
         end
     end
+    -- [修复 R4-04] 历史坐标回退前做身份/归属校验：数值有效、地块存在、不属于其他玩家、
+    --             且地块上若仍有伟人单位则必须是同一位伟人；任何一项不满足都安全放弃并给出诊断
     local X = pPlayer:GetProperty(individualId .. 'x');
     local Y = pPlayer:GetProperty(individualId .. 'y');
-    if X == nil or Y == nil then return nil, nil, nil end
+    if type(X) ~= 'number' or type(Y) ~= 'number' then return nil, nil, nil end
     local pPlot = Map.GetPlot(X, Y);
+    if pPlot == nil then return nil, nil, nil end
+    if pPlot.GetOwner ~= nil then
+        local owner = pPlot:GetOwner();
+        local myId = nil;
+        if pPlayer.GetID ~= nil then myId = pPlayer:GetID(); end
+        if owner ~= nil and owner >= 0 and myId ~= nil and owner ~= myId then
+            print("[Agronomist] WARNING: recorded activation plot (" .. tostring(X) .. "," .. tostring(Y) .. ") is owned by another player; abort fallback");
+            return nil, nil, nil;
+        end
+    end
+    local pUnitOnPlot = nil;
+    if pPlot.GetUnit ~= nil then
+        local okU, u = pcall(pPlot.GetUnit, pPlot);
+        if okU then pUnitOnPlot = u end
+    end
+    if pUnitOnPlot ~= nil and pUnitOnPlot.GetGreatPerson ~= nil then
+        local gp = pUnitOnPlot:GetGreatPerson();
+        if gp ~= nil and gp.IsGreatPerson ~= nil and gp:IsGreatPerson() and gp.GetIndividual ~= nil then
+            if gp:GetIndividual() ~= individualId then
+                print("[Agronomist] WARNING: recorded activation plot (" .. tostring(X) .. "," .. tostring(Y) .. ") is occupied by a different great person; abort fallback");
+                return nil, nil, nil;
+            end
+        end
+    end
+    print("[Agronomist] WARNING: unit " .. tostring(unitId) .. " not found; using recorded coordinates (" .. tostring(X) .. "," .. tostring(Y) .. ")");
     return pPlot, X, Y
 end
 local function plotResource(pPlot)
@@ -65,6 +93,33 @@ local function plotResource(pPlot)
     local resourceType = pPlot:GetResourceType();
     if resourceType == nil or resourceType < 0 then return nil end
     return GameInfo.Resources[resourceType];
+end
+
+-- [修复 R4-03] 种植资源失败回滚：恢复原资源/原改良设施/原归属，避免半完成状态
+local function rollbackAddedResourcePlot(pPlot, origImprovement, origOwnerId, origOwnerCity, tag)
+    if pPlot == nil then return end
+    ResourceBuilder.SetResourceType(pPlot, -1, 0);
+    local impOwner = (origOwnerId ~= nil and origOwnerId >= 0) and origOwnerId or NO_PLAYER;
+    ImprovementBuilder.SetImprovementType(pPlot, origImprovement, impOwner);
+    if origOwnerCity ~= nil then
+        WorldBuilder.CityManager():SetPlotOwner(pPlot, origOwnerCity);
+    end
+    print("[Agronomist] WARNING: " .. tag .. " failed; rolled back resource/improvement/owner on plot");
+end
+
+-- [修复 R4-03] 改动地块前记录原归属与归属城市（供失败回滚）；目标地块属他人时直接拒绝
+local function capturePlotOrigin(pPlot, playerId, tag)
+    local origOwnerId = nil;
+    if pPlot.GetOwner ~= nil then origOwnerId = pPlot:GetOwner(); end
+    if origOwnerId ~= nil and origOwnerId >= 0 and origOwnerId ~= playerId then
+        print("[Agronomist] WARNING: " .. tag .. " target plot belongs to player " .. tostring(origOwnerId) .. "; skip");
+        return false, nil, nil;
+    end
+    local origOwnerCity = nil;
+    if origOwnerId ~= nil and origOwnerId >= 0 and Cities ~= nil and Cities.GetPlotPurchaseCity ~= nil then
+        origOwnerCity = Cities.GetPlotPurchaseCity(pPlot);
+    end
+    return true, origOwnerId, origOwnerCity;
 end
 
 --王祯推进印刷术进程
@@ -158,10 +213,16 @@ function PlantationResourceAddedToMap(iX, iY, eImprovement, playerId)
         print("[Agronomist] WARNING: PlantationResource bridge missing; skip PlantationResourceAddedToMap");
         return
     end
+    -- [修复 R4-03] 记录原状态并校验归属，再执行多步修改
+    local bOk, origOwnerId, origOwnerCity = capturePlotOrigin(pPlot, playerId, "PlantationResourceAddedToMap");
+    if not bOk then return end
     ImprovementBuilder.SetImprovementType(pPlot, -1, NO_PLAYER);
     ResourceBuilder.SetResourceType(pPlot, resourceId, 1);
     WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
-    bridge.ResetPlantationResourcePlot(iX, iY, playerId);
+    -- [修复 R4-03] 恢复链显式返回 false 视为失败：回滚已做的三步修改并记录日志
+    if bridge.ResetPlantationResourcePlot(iX, iY, playerId) == false then
+        rollbackAddedResourcePlot(pPlot, eImprovement, origOwnerId, origOwnerCity, "PlantationResourceAddedToMap");
+    end
 end
 
 Events.ImprovementAddedToMap.Add(PlantationResourceAddedToMap)
@@ -228,10 +289,16 @@ function FarmResourceAddedToMap(iX, iY, eImprovement, playerId)
         print("[Agronomist] WARNING: PlantationResource bridge missing; skip FarmResourceAddedToMap");
         return
     end
+    -- [修复 R4-03] 记录原状态并校验归属，再执行多步修改
+    local bOk, origOwnerId, origOwnerCity = capturePlotOrigin(pPlot, playerId, "FarmResourceAddedToMap");
+    if not bOk then return end
     ImprovementBuilder.SetImprovementType(pPlot, -1, NO_PLAYER);
     ResourceBuilder.SetResourceType(pPlot, resourceId, 1);
     WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
-    bridge.ResetFarmResourcePlot(iX, iY, playerId);
+    -- [修复 R4-03] 恢复链显式返回 false 视为失败：回滚已做的三步修改并记录日志
+    if bridge.ResetFarmResourcePlot(iX, iY, playerId) == false then
+        rollbackAddedResourcePlot(pPlot, eImprovement, origOwnerId, origOwnerCity, "FarmResourceAddedToMap");
+    end
 end
 
 Events.ImprovementAddedToMap.Add(FarmResourceAddedToMap)

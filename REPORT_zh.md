@@ -163,3 +163,19 @@
 **测试**：`python E://workbody//文明六mod//测试//run_all.py` → **44/44 通过**（Static 5 + SQL 5 + Agronomist 10 + RUIVO 12 + BRS 12）。
 **同步**：`修复版\`、`工坊上传版\`（第四轮 4 文件 + 3 个 modinfo 描述补记）、`github_repo\fixes\fixed`、`mods_src`、`修复版.zip`、补丁 `20..23`。
 **部署**：`修复版\` 三个 Mod 已复制到 `C://Users//RailG//Documents//My Games\Sid Meier's Civilization VI\Mods\`（C 盘 Mods 此前仍是 round2，现已含 round3+round4）；工坊原版 3 个 `.modinfo` 保持 `.disabled`。进对局后的 `Lua.log`/`Database.log` 仍待实测。
+
+## 十、第五轮：按 Round 4 复审与剩余风险分级处理（2026-12-19 23:48）
+
+依据 GitHub 新增的 `reviews/ROUND4_COMMIT_442e5af_STATIC_REVIEW_zh.md`（R4-01…R4-05）、`reviews/REMAINING_RISKS_ROUND4_zh.md` 与 `CODE_REVIEW_zh.md` §14，本轮处理 5 项剩余风险主题（仍只改修复版副本，共 4 个文件第 12–15 个补丁 `24..27`）：
+
+| 编号 | 严重度 | 处理 | 改动 |
+|---|---|---|---|
+| **R4-01 / R4-05** BRS 单位升级后旧 UI 残留/实例匹配 | 中高/低 | **已修** | `1312585482/BRSPage_Units.lua`：新增 `can_sort_units_in_place(group, parent, tGroupData)`；`ViewUnitsPage` 为分组实例记录 `_brsGroupKey`、`_brsUnitCount`，为每行记录 `_brsUnitId`；`sort_units` 校验分组键/数量/子实例数并回写 `_brsUnitId`。`UnitUpgraded` 仅当上下文活跃、分组键一致、数量一致且新旧成员 ID 集合一致时原地排序；否则 `g_DirtyFlag.UNITS = true`，若当前正显示单位页（`m_kCurrentTab == 6`）立即 `ViewUnitsPage()` 重建，其他标签页可见时只标脏等切换时重建 |
+| **R4-02** MAB 编码域与旧属性清理 | 中高 | **已修编码一致性与清理；MAB-01/03/06 仍待实测** | `3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua`：`Ruivo_Zip_SetProperty` 明确定义域——`iBonus`/`YieldChange` 缺失或为负归零，`ActualAmount = floor(iBonus*YieldChange)` 统一饱和到 `[0, maxNum]` 后再写入 `_ACTUAL_AMOUNT` 与二进制位（不再出现 `ACTUAL=2000/位和=1023` 或负数）；新增 `Ruivo_Clear_Plot_Properties(ID,iX,iY)` 将 `_TOTAL/_ACTUAL_AMOUNT`/10 个位全部清零（可清 `TOTAL/ACTUAL=0` 但位残留）；`Ruivo_Refresh_Core`、`Ruivo_Single_District`、`Ruivo_Refresh_OnDistrictCompleted` 的 `CanDisplay == false` 分支改为调用清除，避免模块失效后旧加成残留 |
+| **R4-03** 农庄资源/归属/金币多步一致性 | 高/条件性 | **已加固；仍非事务，待实测** | `3516350860/Lua/Agronomist.lua`：新增 `capturePlotOrigin`（改动前记录原归属与原归属城市；目标地块 Owner≥0 且不是本玩家时拒绝并打印）与 `rollbackAddedResourcePlot`（清除资源 `-1,0` → 还原原改良设施与原归属 → 打印日志）；`Plantation/FarmResourceAddedToMap` 在恢复桥返回**显式 false** 时回滚。`Agronomist_Interface.lua`：`ResetPlantation/FarmResourcePlot` 校验城市归属 (`GetOwner`) 与购买费用数值，返回 `true/false`；**先决定路径再变更金币**——可购买路径=退费脚本+PURCHASE 命令（净 0），不可购买路径=仅恢复归属、**不再退款**（修复旧逻辑“退费后不扣款=白送金币”） |
+| **R4-04** 伟人历史坐标回退过期 | 中 | **已修** | 两个 Lua 的 `gpActivationPlot(pPlayer, individualId, unitId)`：实时单位找不到时，回退前要求 X/Y 为 number、地块存在、地块不属其他玩家（`GetOwner` 与 `GetID` 可比对时）、地块上若仍有伟人单位则 `GetIndividual()` 必须等于 `individualId`；任一不符打印诊断并安全返回 nil；通过后打印使用历史坐标的诊断 |
+| MAB-01 / MAB-03 / MAB-06 | — | **仍不改** | 同第三/四轮：需实际数据或游戏内实测，不盲改 |
+
+**测试**：`python E://workbody//文明六mod//测试//run_all.py` → **48/48 通过**（Static 5 + SQL 5 + Agronomist 12 + RUIVO 13 + BRS 13）。更新旧断言 2 处：`test_gp_zip_nil_plot_and_bounds`（负值→0、2000→ACTUAL=1023）、`test_reset_plot_functions`（回退路径不再退费）。新增 4 用例：`test_gp_clear_properties_when_not_displayed`、`test_units_upgraded_rebuilds_visible_page`、`test_resource_added_rollback_and_owner_checks`、`test_activation_fallback_validation`。
+**同步**：`修复版\`、`工坊上传版\`（4 个文件 + 3 个 modinfo 追加 Round 5 说明）、`github_repo\fixes\fixed`、`mods_src`、`fixes/diffs/24..27_*_round5.patch`、`修复版.zip` 重打（3 Mod）；GitHub 推送见提交记录。
+**部署**：`C://Users//RailG//Documents//My Games\Sid Meier's Civilization VI\Mods\` 三个 Mod 已更新到 round5；待启动到主菜单核对日志。

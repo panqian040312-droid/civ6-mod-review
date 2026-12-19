@@ -388,6 +388,27 @@ function unit_sortFunction( descend, type, t, a, b )
 	
 end
 
+-- [修复 R4-05] 原地排序前校验：实例归属的分组键、实例数量、以及（可获取 ID 时）成员集合都要与刷新后的分组一致
+function can_sort_units_in_place( group, parent, tGroupData )
+	if parent == nil or parent.Children == nil or tGroupData == nil or tGroupData.units == nil then return false end
+	if #parent.Children ~= #tGroupData.units then return false end
+	if parent._brsGroupKey ~= nil and parent._brsGroupKey ~= group then return false end
+	-- 数量相同不代表成员相同（R4-05）：若新旧单位都能取到 ID，则核对成员集合；取不到 ID 时退回数量判定
+	local newIds = {};
+	for _, unit in ipairs( tGroupData.units ) do
+		if unit == nil or unit.GetID == nil then return true end
+		local id = unit:GetID();
+		newIds[id] = (newIds[id] or 0) + 1;
+	end
+	for _, child in ipairs( parent.Children ) do
+		local id = child._brsUnitId;
+		if id == nil then return true end -- 旧实例未记录 ID（旧数据/测试 mock）→ 仅按数量判定
+		if newIds[id] == nil or newIds[id] <= 0 then return false end
+		newIds[id] = newIds[id] - 1;
+	end
+	return true;
+end
+
 function sort_units( type, group, parent )
 
 	-- [修复 M-04/R2-04] 排序前校验数据/UI 上下文完整；升级后分组成员多于旧 UI 实例时安全中止，避免 nil 解引用
@@ -395,6 +416,10 @@ function sort_units( type, group, parent )
 	local unit_group = m_kUnitDataReport[group]
 	if unit_group == nil or unit_group.units == nil then return end
 	if parent == nil or parent.Children == nil then return end
+	-- [修复 R4-05] 实例必须属于该分组且数量与当前分组成员一致，否则原地重填会张冠李戴
+	if parent._brsGroupKey ~= nil and parent._brsGroupKey ~= group then return end
+	if parent._brsUnitCount ~= nil and parent._brsUnitCount ~= #unit_group.units then return end
+	if #parent.Children ~= #unit_group.units then return end
 
 	local i = 0
 	for _, unit in spairs( unit_group.units, function( t, a, b ) return unit_sortFunction( parent.Descend, type, t, a, b ) end ) do
@@ -407,6 +432,7 @@ function sort_units( type, group, parent )
 		
 		unitInstance.LookAtButton:RegisterCallback( Mouse.eLClick, function() Close(); UI.LookAtPlot( unit:GetX( ), unit:GetY( ) ); UI.SelectUnit( unit ); end )
 		unitInstance.LookAtButton:RegisterCallback( Mouse.eMouseEnter, function() UI.PlaySound( "Main_Menu_Mouse_Over" ); end )
+		if unit.GetID ~= nil then unitInstance._brsUnitId = unit:GetID(); end -- [修复 R4-05] 记录实例对应单位 ID
 	end
 	
 end
@@ -813,6 +839,9 @@ function ViewUnitsPage()
 	
 	for iUnitGroup, kUnitGroup in spairs( m_kUnitDataReport, function( t, a, b ) return t[b].ID > t[a].ID end ) do
 		local instance : table = NewCollapsibleGroupInstance()
+		-- [修复 R4-01/R4-05] 记录分组键与构建时的成员数，供升级后判断能否安全原地重排
+		instance._brsGroupKey = iUnitGroup;
+		instance._brsUnitCount = #kUnitGroup.units;
 		
 		instance.RowHeaderButton:SetText( Locale.Lookup(kUnitGroup.Name) );
 		instance.RowHeaderLabel:SetHide( false ); --BRS
@@ -864,6 +893,7 @@ function ViewUnitsPage()
 			-- allows you to select a unit and zoom to them
 			unitInstance.LookAtButton:RegisterCallback( Mouse.eLClick, function() Close(); UI.LookAtPlot( unit:GetX( ), unit:GetY( ) ); UI.SelectUnit( unit ); end )
 			unitInstance.LookAtButton:RegisterCallback( Mouse.eMouseEnter, function() UI.PlaySound( "Main_Menu_Mouse_Over" ); end )
+			if unit.GetID ~= nil then unitInstance._brsUnitId = unit:GetID(); end -- [修复 R4-05] 记录实例对应单位 ID
 		end
 
 		SetGroupCollapsePadding(instance, 0); --pFooterInstance.Top:GetSizeY() )
@@ -921,12 +951,22 @@ function InitializeUnits()
 			if bParentActive and tUnitSort.group ~= nil and m_kUnitDataReport ~= nil then
 				tGroupData = m_kUnitDataReport[tUnitSort.group];
 			end
-			-- [修复 M-04/R2-04] 只有旧 UI 实例数足以容纳刷新后的分组成员时才原地排序；否则只刷新数据
-			if tGroupData ~= nil and tGroupData.units ~= nil and tUnitSort.parent.Children ~= nil
-				and #tUnitSort.parent.Children >= #tGroupData.units then
+			-- [修复 M-04/R2-04/R4-01/R4-05] 仅当旧 UI 实例确实属于该分组、数量一致且成员匹配时才原地重排；
+			--            否则不能保证页面数据正确，必须标记脏并在单位页可见时立即重建
+			local bSortedInPlace = false;
+			if bParentActive and can_sort_units_in_place( tUnitSort.group, tUnitSort.parent, tGroupData ) then
 				sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
+				bSortedInPlace = true;
 			end
 			tUnitSort.type = ""; tUnitSort.group = ""; tUnitSort.parent = nil;
+			if not bSortedInPlace then
+				-- [修复 R4-01] 分组变化/实例不足/上下文失效：先标记数据脏；若当前正显示单位页则立即重建页面，避免旧 UI 残留
+				g_DirtyFlag.UNITS = true;
+				if m_kCurrentTab == 6 and ViewUnitsPage ~= nil then
+					print("[BRS] Units page: group or UI context changed after upgrade; rebuilding units page");
+					ViewUnitsPage();
+				end
+			end
 		end );
 end
 

@@ -17,15 +17,23 @@ include("RUIVO_STAT_MODULE_GP.lua");
         local pPlot = Map.GetPlot(iX, iY)
         if pPlot == nil then return end -- [修复] 地块无效直接返回
 
+        -- [修复 R4-02] 明确合法定义域：计数与倍率缺失/为负时归零；实际值统一饱和到 [0, maxNum]，
+        --             使 _ACTUAL_AMOUNT 与二进制位之和永远一致（不再出现位饱和但原始值仍保留超限/负值）
+        if iBonus == nil then iBonus = 0 end
+        if YieldChange == nil then YieldChange = 0 end
+        if iBonus < 0 then iBonus = 0 end
+        if YieldChange < 0 then YieldChange = 0 end
+
         -- 记录总数
         local TotalKey = ID .. '_TOTAL'
 
-        -- 计算实际总数
+        -- 计算实际总数（先取整，再饱和到可编码范围）
         local ActualAmountKey = ID .. '_ACTUAL_AMOUNT'
-        local ActualAmount = iBonus * YieldChange
-        ActualAmount = math.floor(ActualAmount) -- 确保是整数
+        local ActualAmount = math.floor(iBonus * YieldChange) -- 确保是整数
+        if ActualAmount < 0 then ActualAmount = 0 end
+        if ActualAmount > maxNum then ActualAmount = maxNum end
 
-        -- [修复 MAB-02] 缓存判定同时比较 iBonus 与换算后的实际值：YieldChange 改变但 iBonus 相同时也要刷新
+        -- [修复 MAB-02 / R4-02] 缓存判定同时比较 iBonus 与饱和后的实际值：YieldChange 改变但 iBonus 相同时也要刷新
         local current = pPlot:GetProperty(TotalKey) or 0
         local currentActual = pPlot:GetProperty(ActualAmountKey)
         if current == iBonus and currentActual == ActualAmount then return end
@@ -33,9 +41,6 @@ include("RUIVO_STAT_MODULE_GP.lua");
         pPlot:SetProperty(TotalKey, iBonus)
         pPlot:SetProperty(ActualAmountKey, ActualAmount)
         --print(ActualAmountKey, tostring(pPlot:GetProperty(ActualAmountKey))) -- 输出检查
-
-        -- 防止超出压缩表上限
-        ActualAmount = math.min(ActualAmount, maxNum);
 
         --测试信息
         --Game.AddWorldViewText(0, ID .. '对应数量：' .. iBonus .. '总量：' .. ActualAmount, iX, iY)
@@ -59,6 +64,31 @@ include("RUIVO_STAT_MODULE_GP.lua");
             -- 通过游戏内 get 方法输出，看看有没有正确地存入 property 里
             --local retrievedValue = pPlot:GetProperty(PropertyKey);
             --print(PropertyKey, tostring(retrievedValue));
+        end
+    end
+
+    -- [修复 R4-02] 清除某模块在该地块上的全部属性（_TOTAL / _ACTUAL_AMOUNT / 所有二进制位归零）
+    --             用于模块不再满足生效条件（CanDisplay=false）时，避免旧加成残留
+    function Ruivo_Clear_Plot_Properties(ID, iX, iY)
+        local pPlot = Map.GetPlot(iX, iY)
+        if pPlot == nil or ID == nil then return end
+        local TotalKey = ID .. '_TOTAL'
+        local ActualAmountKey = ID .. '_ACTUAL_AMOUNT'
+        local bAny = false
+        if (pPlot:GetProperty(TotalKey) or 0) ~= 0 or (pPlot:GetProperty(ActualAmountKey) or 0) ~= 0 then
+            bAny = true
+        else
+            -- TOTAL/ACTUAL 已是 0 时仍检查各位，防止残留位
+            for i = 1, #Ruivo_BinaryList do
+                local v = pPlot:GetProperty(ID .. '_' .. Ruivo_BinaryList[i]) or 0
+                if v ~= 0 then bAny = true; break end
+            end
+        end
+        if not bAny then return end
+        pPlot:SetProperty(TotalKey, 0)
+        pPlot:SetProperty(ActualAmountKey, 0)
+        for i = 1, #Ruivo_BinaryList do
+            pPlot:SetProperty(ID .. '_' .. Ruivo_BinaryList[i], 0)
         end
     end
 --============================================================================================================================
@@ -107,6 +137,9 @@ include("RUIVO_STAT_MODULE_GP.lua");
                                                 if iBonus >= 0 then
                                                     Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
                                                 end
+                                            else
+                                                -- [修复 R4-02] 条件不再满足：清除该模块旧属性，防止残留加成
+                                                Ruivo_Clear_Plot_Properties(row.ID, iX, iY)
                                             end
                                         end
                                     end
@@ -197,6 +230,9 @@ include("RUIVO_STAT_MODULE_GP.lua");
                         if iBonus >= 0 then
                             Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
                         end
+                    else
+                        -- [修复 R4-02] 条件不再满足：清除该模块旧属性，防止残留加成
+                        Ruivo_Clear_Plot_Properties(row.ID, iX, iY)
                     end
                 end
 
@@ -268,6 +304,9 @@ include("RUIVO_STAT_MODULE_GP.lua");
                                             if iBonus >= 0 then
                                                 Ruivo_Zip_SetProperty(row.ID, iBonus, row.YieldChange, iX, iY)
                                             end
+                                        else
+                                            -- [修复 R4-02] 条件不再满足：清除该模块旧属性，防止残留加成
+                                            Ruivo_Clear_Plot_Properties(row.ID, iX, iY)
                                         end
                                     end
 

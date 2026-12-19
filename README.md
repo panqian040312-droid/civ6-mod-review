@@ -108,6 +108,17 @@ CODE_REVIEW_zh.md             # 代码审查汇总
 - **保留**：M-03/R2-07 原子性（`GetPlotPurchaseCity` 在改地块前不可用；无事务回滚，需实测）；MAB-01/03/06；M-06/M-07 运行时验证。
 - 离线测试现为 **44/44 通过**（新增 `test_activation_prefers_live_unit_position`、`test_units_upgraded_children_insufficient`，MAB-02 用例改为新断言）；补丁 `20..23`；已同步 `修复版/工坊上传版/fixes/fixed/mods_src/修复版.zip`，并部署到 C 盘游戏 `Mods\`。
 
+
+## 4.5 第五轮：按 Round 4 复审处理剩余风险（2026-12-19 23:48）
+
+依据 `reviews/ROUND4_COMMIT_442e5af_STATIC_REVIEW_zh.md` / `REMAINING_RISKS_ROUND4_zh.md`：
+
+- **R4-01 / R4-05（已修）**：`BRSPage_Units.lua` 记录分组键/实例数/单位 ID；`UnitUpgraded` 只在分组键、数量、成员 ID 全匹配时原地重排，否则标脏并在单位页可见时立即重建（其他标签页可见只标脏）。
+- **R4-02（编码与清理已修；MAB-01/03/06 仍待实测）**：`Ruivo_Zip_SetProperty` 对计数/倍率归零负值并把 `_ACTUAL_AMOUNT` 与二进制位统一饱和到 `[0, maxNum]`；新增 `Ruivo_Clear_Plot_Properties`，刷新循环在 `CanDisplay == false` 时清除该模块旧属性与全部位。
+- **R4-03（已加固，仍非事务待实测）**：种植资源前记录原归属/城市并拒绝他人地块；恢复桥显式返回 `false` 时回滚资源/改良/归属；`Reset*Plot` 校验城市归属与费用、返回布尔、先选路径再动金币（不可购买路径不再退款，金币只变一次）。
+- **R4-04（已修）**：历史坐标回退校验数值、地块归属与地块上伟人身份，不通过则打印诊断并放弃。
+- 测试 **48/48 通过**（新增 4 用例，改 2 处旧断言）；补丁 `24..27`；同步 `修复版/工坊上传版/fixes/fixed/mods_src/修复版.zip` 并部署到 C 盘 `Mods\`。完整说明见 `REPORT_zh.md` §十。
+
 ## 5. 运行环境
 
 见 `evidence/system.md`。要点：Win11 26300，9800X3D，2×16G DDR5-6000 EXPO，RTX 5070 Ti（驱动 32.0.16.2147）+ AMD 核显驱动（32.0.21042.62，`amdxc64.dll` 崩溃来源）并存，Windows 防火墙三档全关，火绒运行中，无 WHEA / 无蓝屏 / 无 NVIDIA 掉驱动。

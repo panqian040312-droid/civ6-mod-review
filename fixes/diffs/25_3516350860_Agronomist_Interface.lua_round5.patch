@@ -1,0 +1,164 @@
+--- a/3516350860/Lua/Agronomist_Interface.lua
++++ b/3516350860/Lua/Agronomist_Interface.lua
+@@ -24,9 +24,10 @@
+ -- [修复 AG-03/AG-04] 坐标/地块/资源统一判空
+ local function gpActivationPlot(pPlayer, individualId, unitId)
+     if pPlayer == nil then return nil, nil, nil end
+-    -- [修复 M-02/R2-02] 优先从激活事件的 unitId 实时取伟人当前位置；单位已不在时回退到移动事件写入的玩家属性
++    -- [修复 M-02/R2-02] 优先从激活事件的 unitId 实时取伟人当前位置；单位已不在时才考虑历史坐标
+     if unitId ~= nil then
+-        local pUnit = pPlayer:GetUnits():FindID(unitId);
++        local units = pPlayer:GetUnits();
++        local pUnit = units ~= nil and units:FindID(unitId) or nil;
+         if pUnit ~= nil then
+             local ux, uy = pUnit:GetX(), pUnit:GetY();
+             if ux ~= nil and uy ~= nil then
+@@ -35,10 +36,37 @@
+             end
+         end
+     end
++    -- [修复 R4-04] 历史坐标回退前做身份/归属校验：数值有效、地块存在、不属于其他玩家、
++    --             且地块上若仍有伟人单位则必须是同一位伟人；任何一项不满足都安全放弃并给出诊断
+     local X = pPlayer:GetProperty(individualId .. 'x');
+     local Y = pPlayer:GetProperty(individualId .. 'y');
+-    if X == nil or Y == nil then return nil, nil, nil end
++    if type(X) ~= 'number' or type(Y) ~= 'number' then return nil, nil, nil end
+     local pPlot = Map.GetPlot(X, Y);
++    if pPlot == nil then return nil, nil, nil end
++    if pPlot.GetOwner ~= nil then
++        local owner = pPlot:GetOwner();
++        local myId = nil;
++        if pPlayer.GetID ~= nil then myId = pPlayer:GetID(); end
++        if owner ~= nil and owner >= 0 and myId ~= nil and owner ~= myId then
++            print("[Agronomist] WARNING: recorded activation plot (" .. tostring(X) .. "," .. tostring(Y) .. ") is owned by another player; abort fallback");
++            return nil, nil, nil;
++        end
++    end
++    local pUnitOnPlot = nil;
++    if pPlot.GetUnit ~= nil then
++        local okU, u = pcall(pPlot.GetUnit, pPlot);
++        if okU then pUnitOnPlot = u end
++    end
++    if pUnitOnPlot ~= nil and pUnitOnPlot.GetGreatPerson ~= nil then
++        local gp = pUnitOnPlot:GetGreatPerson();
++        if gp ~= nil and gp.IsGreatPerson ~= nil and gp:IsGreatPerson() and gp.GetIndividual ~= nil then
++            if gp:GetIndividual() ~= individualId then
++                print("[Agronomist] WARNING: recorded activation plot (" .. tostring(X) .. "," .. tostring(Y) .. ") is occupied by a different great person; abort fallback");
++                return nil, nil, nil;
++            end
++        end
++    end
++    print("[Agronomist] WARNING: unit " .. tostring(unitId) .. " not found; using recorded coordinates (" .. tostring(X) .. "," .. tostring(Y) .. ")");
+     return pPlot, X, Y
+ end
+ local function plotResource(pPlot)
+@@ -67,58 +95,83 @@
+ 
+ --种植园资源单元格刷新
+ function ResetPlantationResourcePlot(iX, iY, PlayerID)
++    -- [修复 R4-03] 显式校验前置条件与归属，返回 true/false 让 Gameplay 侧知道是否已受理（false 触发回滚）
+     local pPlot = Map.GetPlot(iX, iY);
+-    if pPlot == nil then return end
++    if pPlot == nil then return false end
+     local pCity = Cities.GetPlotPurchaseCity(pPlot);
+-    if pCity == nil then return end
++    if pCity == nil then return false end
++    if pCity.GetOwner ~= nil and pCity:GetOwner() ~= PlayerID then
++        print("[Agronomist] WARNING: ResetPlantationResourcePlot city owner mismatch; abort");
++        return false
++    end
+     local ResetCost = pCity:GetGold():GetPlotPurchaseCost(pPlot);
+-    local kParameters = {}
+-        kParameters.PlayerID = PlayerID
+-        kParameters.Gold = ResetCost
+-        kParameters.OnStart = "PlantationResourceGetGoldtoReset"
+-    UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, kParameters)
++    if ResetCost == nil or type(ResetCost) ~= 'number' or ResetCost < 0 then
++        print("[Agronomist] WARNING: ResetPlantationResourcePlot invalid purchase cost; abort");
++        return false
++    end
+     local tParameters = {}
+     tParameters[CityCommandTypes.PARAM_PLOT_PURCHASE] = UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_PLOT_PURCHASE)
+     tParameters[CityCommandTypes.PARAM_X] = iX
+     tParameters[CityCommandTypes.PARAM_Y] = iY
++    -- [修复 R4-03] 先决定路径再变更金币：保证金币最多只变动一次
+     if (CityManager.CanStartCommand(pCity, CityCommandTypes.PURCHASE, tParameters)) then
+-        CityManager.RequestCommand(pCity, CityCommandTypes.PURCHASE, tParameters )
+-    else
++        -- 路径A：退还购买费 → 发起 PURCHASE 扣回（净 0，地块回到原城市）
+         UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, {
+-            OnStart = "PlantationResourceResetOwner",
+-            X = iX,
+-            Y = iY,
+-            CityID = pCity:GetID()
++            PlayerID = PlayerID,
++            Gold = ResetCost,
++            OnStart = "PlantationResourceGetGoldtoReset"
+         })
++        CityManager.RequestCommand(pCity, CityCommandTypes.PURCHASE, tParameters )
++        return true
+     end
++    -- 路径B：无法购买 → 直接恢复归属；不再退款（避免退款后不扣款白得金币）
++    UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, {
++        OnStart = "PlantationResourceResetOwner",
++        X = iX,
++        Y = iY,
++        CityID = pCity:GetID()
++    })
++    return true
+ end
+ 
+ --农场资源单元格刷新
+ function ResetFarmResourcePlot(iX, iY, PlayerID)
++    -- [修复 R4-03] 同 ResetPlantationResourcePlot
+     local pPlot = Map.GetPlot(iX, iY);
+-    if pPlot == nil then return end
++    if pPlot == nil then return false end
+     local pCity = Cities.GetPlotPurchaseCity(pPlot);
+-    if pCity == nil then return end
++    if pCity == nil then return false end
++    if pCity.GetOwner ~= nil and pCity:GetOwner() ~= PlayerID then
++        print("[Agronomist] WARNING: ResetFarmResourcePlot city owner mismatch; abort");
++        return false
++    end
+     local ResetCost = pCity:GetGold():GetPlotPurchaseCost(pPlot);
+-    local kParameters = {}
+-        kParameters.PlayerID = PlayerID
+-        kParameters.Gold = ResetCost
+-        kParameters.OnStart = "FarmResourceGetGoldtoReset"
+-    UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, kParameters)
++    if ResetCost == nil or type(ResetCost) ~= 'number' or ResetCost < 0 then
++        print("[Agronomist] WARNING: ResetFarmResourcePlot invalid purchase cost; abort");
++        return false
++    end
+     local tParameters = {}
+     tParameters[CityCommandTypes.PARAM_PLOT_PURCHASE] = UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_PLOT_PURCHASE)
+     tParameters[CityCommandTypes.PARAM_X] = iX
+     tParameters[CityCommandTypes.PARAM_Y] = iY
+     if (CityManager.CanStartCommand(pCity, CityCommandTypes.PURCHASE, tParameters)) then
+-        CityManager.RequestCommand(pCity, CityCommandTypes.PURCHASE, tParameters )
+-    else
++        -- 路径A：退还购买费 → 发起 PURCHASE 扣回（净 0）
+         UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, {
+-            OnStart = "FarmResourceResetOwner",
+-            X = iX,
+-            Y = iY,
+-            CityID = pCity:GetID()
++            PlayerID = PlayerID,
++            Gold = ResetCost,
++            OnStart = "FarmResourceGetGoldtoReset"
+         })
++        CityManager.RequestCommand(pCity, CityCommandTypes.PURCHASE, tParameters )
++        return true
+     end
++    -- 路径B：直接恢复归属，不退款
++    UI.RequestPlayerOperation(PlayerID, PlayerOperations.EXECUTE_SCRIPT, {
++        OnStart = "FarmResourceResetOwner",
++        X = iX,
++        Y = iY,
++        CityID = pCity:GetID()
++    })
++    return true
+ end
+ 
+ if (ExposedMembers.PlantationResource == nil) then
