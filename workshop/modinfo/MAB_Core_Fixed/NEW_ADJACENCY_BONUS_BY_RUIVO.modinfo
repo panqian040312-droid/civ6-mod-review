@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Mod id="eaffc7c2-21d2-47e5-a060-ae55780d1337" version="1">
   <Properties>
-    <Name>[Future is Now] Modular Adjacency Bonuses · Core (Community Fix)</Name>
-    <Description>Community bugfix build of "[Future is Now] Modular Adjacency Bonuses · Core" (unofficial fork of Workshop item 3429735059).
+    <Name>[Future is Now] Modular Adjacency Bonuses - Core (Community Fix)</Name>
+    <Description>Community bugfix build (unofficial) of "[Future is Now] Modular Adjacency Bonuses - Core" (Workshop item 3429735059).
 Original mod and all content by MALIANG_RUIVO / Maliang_Ruivo.
-Changes in this build: FrontEndLoad.sql no longer writes to GlobalParameters in the frontend/Configuration database (that table does not exist there; the same parameter is already written in the gameplay database by MAB_CORE_TABLE_INFO.sql). This removes the "no such table: GlobalParameters" / "Error Loading SQL" errors. No gameplay or content changes.
-No license file was found in the original package; this is a non-commercial community patch. If you are the original author and want it changed or removed, please contact the uploader. Round 2 (static review follow-up): null-guard Map.GetPlot in Ruivo_Zip_SetProperty, null-guard GameInfo.RandomEvents[type] in OnRandomEventOccurred, null-guard Players/PlayerConfigurations in Ruivo_Refresh_Core. Round 4: cache check now also compares the computed actual amount (YieldChange changes refresh even when iBonus is unchanged). Round 5 (static review follow-up): binary bonus domain is now explicit (negative/absent counts or yield multipliers clamp to 0) and the stored actual amount is saturated to 0..maxNum so it always equals the sum of the emitted binary weight properties; when a module no longer passes CanDisplay its stale plot properties (_TOTAL/_ACTUAL_AMOUNT/all weight bits) are cleared by the refresh paths. Round 6 (priority fixes P2-01/P2-02): numeric inputs are validated as finite numbers (strings/tables/NaN/+-inf fall back to 0, invalid maxNum falls back to the sum of the binary weights); per-plot sets of applied modules are tracked so modules that disappear from the adjacency cache have their stale plot properties and weight bits cleared on the next refresh.</Description>
+Fixes: removed a frontend SQL write to a table that does not exist in that database; added nil-guards in plot, game-info and trait refresh code; fixed stale binary bonus cache when the yield multiplier changes; normalized the bonus encoding domain, saturated the stored actual amount and added finite-number / invalid maxNum guards; cleared stale plot properties when a module no longer applies or disappears from the cache. No gameplay or content changes.
+No license file was found in the original package; this is a non-commercial community patch. If you are the original author and want it changed or removed, please contact the uploader.</Description>
     <Created>1771830821</Created>
-    <Teaser>Modular adjacency bonus system core - community bugfix build (frontend SQL error fixed).</Teaser>
+    <Teaser>Modular adjacency bonus system core - community bugfix build.</Teaser>
     <Authors>MALIANG_RUIVO</Authors>
     <CompatibleVersions>1.2,2.0</CompatibleVersions>
   </Properties>

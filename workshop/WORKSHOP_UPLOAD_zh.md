@@ -1,41 +1,54 @@
-# 文明6 创意工坊上传说明（工坊上传版，第二轮修复后）
+# 文明6 创意工坊上传说明（2026-12-20，对应 Round 6 修复）
 
-上传器：`D:\Steam\steamapps\common\Sid Meier's Civilization VI SDK\ModUploader\Firaxis.SteamWorkshop.exe`
-（Steam 工具 **Sid Meier's Civilization VI Development Tools**，AppID 404350，已装好；也可以用 SDK 快捷方式）
+上传器：`D://Steam//steamapps//common//Sid Meier's Civilization VI SDK\ModUploader\Firaxis.SteamWorkshop.exe`
+（已在 Steam 工具里装好 **Sid Meier's Civilization VI Development Tools**，AppID 404350；不用装 20GB 的 Development Assets）
 
-本目录里备好**三个**可直接上传的包（均**保留原 Mod ID 与 version=1**，改显示名/描述并包含修复代码）：
+## 一、三个可直接上传的包（都保留原 Mod ID 与 version=1，只改显示信息，内含最新修复代码）
 
-| 上传目录（选含 .modinfo 的这一层） | 封面 | 建议 Title |
-|---|---|---|
-| `MAB_Core_Fixed\` | `cover_MAB_Core.png` | `[Future is Now] Modular Adjacency Bonuses · Core (Community Fix)` |
-| `ManorDistrict_Fixed\` | `cover_ManorDistrict.png` | `Manor District and Great Agriculturalist (Community Fix)` |
-| `BetterReportScreen_Fixed\` | `cover_BetterReportScreen.png` | `Better Report Screen (UI) (Community Fix)` |
+| # | 上传文件夹（选到这一层，含 .modinfo） | 大小 | 封面对应 | 建议 Title |
+|---|---|---|---|---|
+| 1 | `E://workbody//文明六mod//工坊上传版//MAB_Core_Fixed` | 11.8 MB | `cover_MAB_Core.png` | `[Future is Now] Modular Adjacency Bonuses - Core (Community Fix)` |
+| 2 | `E://workbody//文明六mod//工坊上传版//ManorDistrict_Fixed` | 301 MB | `cover_ManorDistrict.png` | `Manor District and Great Agriculturalist (Community Fix)` |
+| 3 | `E://workbody//文明六mod//工坊上传版//BetterReportScreen_Fixed` | 0.7 MB | `cover_BetterReportScreen.png` | `Better Report Screen (UI) (Community Fix)` |
 
-> 标题若因 `·`、全角符号报错，把符号换成 `-` 或纯英文；描述已写在各 `.modinfo` 的 `<Description>` 里，上传器会自动带出。
+- 三个包的 `<Name>/<Teaser>/<Description>/<Authors>` 已改成可读英文（Manor 不再显示 `Loc_…` 本地化键名），上传器会自动带出 Title / Description。
+- `ManorDistrict_Fixed` 里的原作者 `LICENSE`（MIT）保留；`MAB_Core_Fixed` 原作者未声明许可，按非商用社区补丁处理。
+- 封面图都是 512×512 PNG，位于 `E://workbody//文明六mod//工坊上传版//` 根目录。
 
-## 上传步骤（三个 Mod 各做一次）
+## 二、上传步骤（三个包各做一次，建议按上表顺序）
 
-1. **Steam 在线并已登录**（上传器靠 Steam 账号识别作者）。
-2. 运行上面的 `Firaxis.SteamWorkshop.exe`；或 SDK 快捷方式 → **Steam Workshop Uploader**。
-3. 点 **Begin** → **Upload**。
-4. 文件夹选择框选**含 `.modinfo` 的那一层**（例如 `...\文明六mod\工坊上传版\MAB_Core_Fixed`，不要选里面的 `UI`/`Gameplay` 或上一级 `工坊上传版`）。
-5. Next 页面：核对 Title/Description；**Preview image** 选对应 `cover_*.png`（512×512）；**Visibility** 建议 **Friends Only**；**Tags** 从工具列表里勾相近的（如 `Gameplay`、`UI`）。
-6. 点 **Upload** 创建新的工坊条目，记下链接 / Item ID；其余两个重复。
-7. 以后改代码更新：Uploader 里选已有条目 → **Upload a new version**；只改工坊页文案去网页改。
+1. **打开 Steam 并确认已登录**（上传器会识别当前 Steam 账号为作者；上传器窗口可提前打开）。
+2. 运行 `D://Steam//steamapps//common//Sid Meier's Civilization VI SDK\ModUploader\Firaxis.SteamWorkshop.exe`（或 SDK 快捷方式 → **Steam Workshop Uploader**）。
+3. 点 **Begin** → 点 **Upload**。
+4. 在文件夹选择框里选中表里对应的**上传文件夹**（例如 `...\工坊上传版\MAB_Core_Fixed`，里面应能看到 `.modinfo`；**不要**选到 `工坊上传版` 上一层，也不要选进 `UI`、`Gameplay` 等子目录）。
+5. Next 页面核对：
+   - **Title**：与上表一致（如果带特殊符号导致报错，把 `·`/全角符号换成 `-` 或删掉）；
+   - **Description**：已从 modinfo 读入，可直接用或微调；
+   - **Preview image**：选对应的 `cover_*.png`（512×512 那个 PNG）；
+   - **Visibility**：建议选 **Friends Only**（原版许可未完全明确，只给好友/自己联机用最稳；想公开再选 Public）；
+   - **Tags**：选相近的，例如 MAB/Mano 选 `Gameplay` 相关，BRS 选 `User Interface` / `UI` 相关（没有完全匹配的就选最接近的）。
+6. 点 **Upload** 开始上传：
+   - `BetterReportScreen_Fixed` 最小最快；`MAB_Core_Fixed` 约 12 MB；`ManorDistrict_Fixed` 约 301 MB（含各平台美术资源，别删里面的 `Platforms/`，耐心等）。
+   - 第一次会创建**新的工坊条目**，完成后记下它给的链接 / Item ID（浏览器里也能在您的创意工坊页看到）。
+7. 重复 2–6，把另外两个包也传上去。
 
-## 为什么建议 Friends Only
+### 上传器常见状况
+- **提示未登录 / 无法识别作者**：确认 Steam 客户端正在运行且已登录；稍等几秒重开上传器。
+- **标题/描述报字符错误**：标题里去掉 `·`、中文标点，用纯英文和 `-` 重试（页面上的 Title 可以直接改）。
+- **卡在 “commit changes” 或进度不动**：大包（Manor）上传慢，先等几分钟；仍不动去创意工坊页面刷新看条目是否已经出现；不行就关掉上传器重开。
+- **以后更新代码**：打开上传器 → Begin → 选 **Upload a new version**（或先选中已有的工坊条目）→ 选同一个上传文件夹重新传；只改文字可去工坊网页编辑。
 
-- `3429735059` 原始 README **没写开源许可** → 公开二传需作者同意；`3516350860` 为 **MIT**（已保留 `LICENSE`）；`1312585482`（Infixo）未标注许可，注明原作者并仅小圈子用更稳妥。
-- 上传包保留**原 Mod ID**：旧存档、联机大厅、本机本地修复版都被视为同一个 Mod，不用换存档。
+## 三、上传完之后怎么切换到工坊版
 
-## 上传之后怎么切
+1. **你和好友都先取消订阅原版三个工坊条目**：`3429735059`、`3516350860`、`1312585482`。
+   （原版与上传包**同 Mod ID**，不取消订阅会抢文件；之前实测只在游戏内“禁用”原版也不够，必须退订原版。）
+2. 好友订阅你上传的三个新条目（Friends Only 需要互为 Steam 好友；也可以直接把条目链接发他）。
+3. **你自己如果也订阅自己上传的三个条目**：先把
+   `C://Users//RailG//Documents//My Games\Sid Meier's Civilization VI\Mods\`
+   里的 `3429735059`、`3516350860`、`1312585482` 三个本地文件夹**移走/删掉**（同 ID 不能同时存在两份）；或者你干脆不订阅自己传的，继续用本地修复版也一样能联机（两边文件一致即可）。
+4. 两边进游戏「额外内容」确认启用列表与加载顺序完全一致（这三个 Mod 各出现一次，其余工坊 Mod 两边一致）。
+5. 若之前把原版工坊包的 `.modinfo` 改成了 `.modinfo.disabled`（在 `E://SteamLibrary//steamapps//workshop//content//289070//3429735059` 等目录）：退订原版条目后这些目录会由 Steam 清理；以后若需要回滚，原版备份在 `E://workbody//文明六mod//备份//工坊原版modinfo//`，本地修复版源码在 `E://workbody//文明六mod//修复版//`。
 
-1. **你和好友都取消订阅原版工坊条目**：`3429735059`、`3516350860`、`1312585482`（原版与本机修复版同 ID 会抢文件；实测原版在场时游戏会走工坊旧文件）。
-2. 好友订阅你新上传的三个条目（Friends Only 需互为 Steam 好友）。
-3. 你若也要订阅自己上传的条目：先把 `Documents\My Games\Sid Meier's Civilization VI\Mods\` 里的 `3429735059`、`3516350860`、`1312585482` 三个**本地文件夹移走**（同 ID 不能两份）。不订阅的话，本地修复版与好友的工坊修复版 ID 相同，联机校验仍通过。
-4. 两边「额外内容」启用列表完全一致，且这三个 Mod 各自只出现一次。
-
-## 注意
-
-- Steam 以后若对原版工坊条目重下/校验，可能把改名的 `*.modinfo.disabled` 恢复 → 到时候取消订阅原版即可。备份在 `文明六mod\备份\工坊原版modinfo\`。
-- SDK 约 1GB，**不用装** 20GB 的 Development Assets。
+## 四、说明
+- 上传包内容随 Round 6 修复同步（4 个文件：`Agronomist.lua`、`Agronomist_Interface.lua`、`NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua`、`BRSPage_Units.lua` 采用最新版）。
+- `ManorDistrict_Fixed` 的 modinfo 仍保留 `SupportsMultiplayer=0` 声明（原作者设定），联机时若出现异常可单独先关掉它排查。
