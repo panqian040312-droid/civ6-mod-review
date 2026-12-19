@@ -60,9 +60,25 @@ mods_src/                     # 三个 Mod 的文本源码（lua/sql/xml/modinfo
   3429735059/
   3516350860/
   1312585482/
+workshop/                     # 创意工坊上传包（2026-12-19 备好）
+  modinfo/<Mod>/<file>.modinfo  # 上传版 modinfo：保留原 Mod ID/version，仅改显示名/描述
+  covers/*.png                # 512×512 工坊封面
+  WORKSHOP_UPLOAD_zh.md       # 上传步骤、可见度建议、上传后切换
+reviews/*.md                  # 外部代码审查（ChatGPT 等）
+CODE_REVIEW_zh.md             # 代码审查汇总
 ```
 
 > `mods_src/` 是从用户 `Mods` 复制件的工坊原样版本（`3429735059` 的 `.git` 历史显示其工作区曾包含作者未提交改动，例如 zh_Hant_HK 文本里新增了"区域详情左弹窗"词条；文本编码本身是正确的 UTF-8，并非乱码）。
+
+## 4.1 部署记录与工坊上传（2026-12-19 22:20–22:25）
+
+- **本机已部署修复版**：`修复版\3429735059`、`修复版\3516350860` → `Documents\My Games\Sid Meier's Civilization VI\Mods\`。
+- **实测坑**：只在 `Mods.sqlite` 把工坊原版标 `Disabled=1` 无效（本地副本已启用，但同 Mod ID 下游戏仍从工坊路径加载文件）→ 必须让工坊原版不被扫描（本次把两个原版 `.modinfo` 改名 `*.modinfo.disabled`，并备份到 `文明六mod\备份\工坊原版modinfo\`）。
+- **主菜单验证**：`Database.log` 不再有 `no such table: GlobalParameters` / `no such table: BeliefsSortIndex` / `Error Loading SQL`（仅剩既有的 Localization UNIQUE 噪音）；`Lua.log` 无 Runtime Error；`Mods.sqlite` 中 3429/3516 仅本地副本（原工坊行已被 `Deleted 2 mods` 清掉）。
+- **上传器**：Steam 工具 `Sid Meier's Civilization VI Development Tools`（AppID 404350）已安装到 `D://Steam//steamapps//common//Sid Meier's Civilization VI SDK\`；上传器为 `ModUploader\Firaxis.SteamWorkshop.exe`（另在 `ModUploader` 同级有 `ModBuddy`、`FireTuner`）。
+- **上传包**：见 `workshop/`。两个包保留**原 Mod ID 与 version=1**（旧存档 / 联机大厅 / 本机本地修复版被视为同一 Mod），只改 `<Name>/<Description>/<Teaser>` 纯文本；`3516350860` 保留 MIT `LICENSE`。由于 `3429735059` 无明确许可、`3516350860` 为 MIT，建议可见度设 **Friends Only**。
+- **上传后切换**：两边都取消订阅原版两个工坊条目；本机若也订阅自己上传的两个条目，须先移走本地 `Mods\3429735059`、`Mods\3516350860`（同 ID 不能双份）。
+- 完整部署记录见 `REPORT_zh.md` §六；上传步骤见 `workshop/WORKSHOP_UPLOAD_zh.md`。
 
 ## 5. 运行环境
 
