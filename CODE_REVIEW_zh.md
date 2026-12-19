@@ -1,0 +1,113 @@
+# 文明 VI Mod 代码审查记录（持续审查）
+
+**日期**：2026-12-19  
+**仓库**：`panqian040312-droid/civ6-mod-review`  
+**基线**：`main`，Git tree `b7f13734dd62dd4a3b3d38914070bb0678ded354`  
+**方法**：远程静态阅读、补丁对照、日志交叉核对；未启动游戏或执行测试。
+
+> **覆盖状态：未完成全仓逐行审查。** 仓库 `mods_src/` 有 92 个文件，约 3.36 MB。本报告记录已实际检查的文件和可追溯发现；没有检查过的文件绝不标记为“通过”。尤其不能据此断言已找到 32 次原生崩溃的根因。
+
+## 1. 审查覆盖
+
+| 范围 | 状态 | 备注 |
+|---|---|---|
+| `fixes/diffs/` 四份补丁 | 已检查全部差异 | 逐条核对变更 |
+| `fixes/fixed/3516350860/Lua/Agronomist.lua` | 已检查关键逻辑与相关调用链 | **未完成每一行的完整语义验证** |
+| `fixes/fixed/3516350860/Lua/Agronomist_Interface.lua` | 已检查事件桥、移动回调、地块恢复逻辑 | **未完成每一行的完整语义验证** |
+| `mods_src/3516350860/AgriculturalDistrict.modinfo` | 已读取完整内容 | 发现重复文件注册和疑似属性错误 |
+| `mods_src/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO.modinfo` | 已读取完整内容 | 检查 FE/IG 文本注册 |
+| `README.md`、`REPORT_zh.md` | 已读取 | 作为既有调查主张，不视为已独立验证 |
+| `evidence/crash_dumps.csv`、`system.md`、`database_errors.txt`、`modding_log_excerpt.txt`、`installed_workshop_mods.md` | 已读取 | 日志为摘录/摘要而非完整 dump |
+| 其余 `mods_src/` 文件 | **未逐行审查** | 不能评价为无问题 |
+
+## 2. 问题清单
+
+### CR-01 · 高 · 缺少事件桥时伟人坐标可能不存在
+
+**位置**：`fixes/fixed/3516350860/Lua/Agronomist.lua:6-11,27-45,63-72`
+
+修复将 `ExposedMembers.GameEvents` 缺失时回退为 `{}`，并在 `addGameEvent` 中静默跳过不存在的事件。第 36 行移动坐标事件注册可能跳过；第 43-45 行及第 69-72 行仍从玩家属性读取 `x/y` 并调用 `Map.GetPlot(X,Y)`。坐标可能为 nil 或旧值。
+
+**建议**：优先使用激活伟人的 `unitId` 获取当前坐标；在调用 `Map.GetPlot` 前检查坐标有效性，检查地块及资源记录；对缺失事件桥明确报告而非静默吞掉。验证未移动直接激活、移动后激活、读档后激活。
+
+**证据等级**：代码路径确认；实际触发和引擎影响未验证。
+
+### CR-02 · 高 · 地块变更后恢复步骤可能被跳过
+
+**位置**：`fixes/fixed/3516350860/Lua/Agronomist.lua:106-109,185-189`
+
+`ResourceBuilder.SetResourceType` 和 `WorldBuilder.CityManager():SetPlotOwner(pPlot,false)` 在检查 `ExposedMembers.PlantationResource` 之前执行。桥缺失时 `ResetPlantationResourcePlot` / `ResetFarmResourcePlot` 被跳过，存在不完整地块状态风险。
+
+**建议**：先验证完整恢复链可用，再修改资源与归属；失败时拒绝执行或提供可靠回滚。检查 `Agronomist_Interface.lua:25-73` 的地块购买、金币退款和归属恢复操作。
+
+**证据等级**：顺序和跳过分支确认；实际游戏状态影响待测试。
+
+### CR-03 · 中 · 高频单位移动事件缺少 nil 检查
+
+**位置**：`fixes/fixed/3516350860/Lua/Agronomist_Interface.lua:13-22`
+
+`Events.UnitMoved` 回调直接对 `Players[playerId]`、`FindID(unitId)`、`pUnit:GetGreatPerson()` 链式访问。应检查玩家、单位及相关对象是否有效，并确认普通单位下 `GetGreatPerson()` 的返回约定。
+
+**证据等级**：缺少防护确认；实际触发条件待测试。
+
+### CR-04 · 中 · AlcoholResources.sql 重复注册
+
+**位置**：`mods_src/3516350860/AgriculturalDistrict.modinfo`
+
+`Gameplay/AlcoholResources.sql` 同时列于 `UpdateDatabase` 和 `UpdateDatabase_Late`。这可能导致重复执行；是否报错或改变效果取决于 SQL 是否幂等。
+
+**建议**：逐行审查该 SQL，再决定是否去重。
+
+**证据等级**：重复注册确认；副作用未确认。
+
+### CR-05 · 中 · LoadingOrder 属性疑似拼写错误
+
+**位置**：`mods_src/3516350860/AgriculturalDistrict.modinfo` 的 `Database_Early`
+
+该动作使用 `<LoadingOrder>100</LoadingOrder>`，其他动作使用 `<LoadOrder>`。需要依据 Civ6 modinfo 规范与 Modding.log 确认是否被忽略。
+
+**证据等级**：文本不一致确认；语义待验证。
+
+### CR-06 · 中 · 静默回退及事件桥初始化时序
+
+**位置**：两份修复版 Agronomist Lua
+
+`GameEvents = ExposedMembers.GameEvents or {}` 在脚本加载时取值；如果提供者随后才初始化，缓存可能仍指向空表；若始终缺失，相关 `.Add`/`.Call` 全部跳过。
+
+**建议**：明确前置依赖；动态获取事件桥或严格验证依赖并停止受影响功能；至少增加限频告警。
+
+**证据等级**：代码行为确认；实际时序待测试。
+
+### CR-07 · 低/待测 · 本地化重复加载
+
+**位置**：`mods_src/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO.modinfo`
+
+三份本地化文件同时列于 FE 和 InGame 更新动作，`FRONTEND_TEXT.xml` 还在顶层 `LocalizedText`。日志有 88 条 `UNIQUE constraint failed: LocalizedText.Language, LocalizedText.Tag`，但不能据此断言每条都是同一重复注册造成的。
+
+**建议**：先在 FE/IG 分别验证语言条目，再调整注册，不要未经测试删除整个列表。
+
+## 3. 既有补丁评价
+
+| 补丁 | 评价 |
+|---|---|
+| `01_3429735059_FrontEndLoad.sql.patch` | Configuration 库无 `GlobalParameters` 的日志支持删除该写入；需确认 Gameplay 库中对应参数成功写入 |
+| `02_3516350860_Beliefs.sql.patch` | 当前环境无 `BeliefsSortIndex`，注释语句有依据；HD 环境需单独验证 |
+| `03_3516350860_Agronomist.lua.patch` | 消除部分 nil 中断，但存在 CR-01、CR-02、CR-06 |
+| `04_3516350860_Agronomist_Interface.lua.patch` | 消除部分桥缺失报错，但存在 CR-03、CR-06 |
+
+## 4. 崩溃证据的解释边界
+
+`evidence/crash_dumps.csv` 包含 32 条转储摘要记录，其中有一条 `Failed to present in Civ6App::UpdateFrame`，大部分其余记录为 `EXCEPTION_ACCESS_VIOLATION`，反复读取 `0xFFFFFFFFFFFFFFFF`、`0xAC`、`0x30`、`0x0` 等地址。仅凭读取地址和摘要调用栈，**不能定位损坏对象，也不能证明 Lua 导致原生内存损坏**。
+
+`evidence/system.md` 另有 `ntdll.dll / 0xc0000374` 堆损坏、`amdxc64.dll / 0xc0000409` 记录。DX11/DX12 都发生崩溃，单人模式也发生。AMD DLL 一次异常不能证明核显驱动是所有崩溃根因；无 WHEA 记录亦不能证明 EXPO 内存完全稳定。
+
+## 5. 后续逐行审查验收要求
+
+1. 对每个 `mods_src/` 文件记录路径、总行数、检查状态、发现及审查版本；对大型 Lua 追踪跨文件调用链。
+2. 对 SQL 检查每条语句的表结构、幂等性、依赖、执行顺序及错误回滚。
+3. 对 XML/modinfo 检查每个注册项的文件存在性、重复加载、Criteria、LoadOrder、联机声明。
+4. 对 Lua 检查所有事件订阅/解绑、nil 路径、存档属性、玩家和单位生命周期、UI/Gameplay 边界。
+5. 用固定存档对照测试，并分析完整 minidump 后才能评价原生崩溃根因。
+6. 每完成一个文件，在本报告更新覆盖状态；未检查的文件保持“未审查”。
+
+**当前状态**：阶段性代码审查记录，**不是** 92 文件逐行审查完成证明。仓库源码及修复文件未作任何更改。
