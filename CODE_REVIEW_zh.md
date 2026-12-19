@@ -163,3 +163,12 @@
 新增 [BRS-10](reviews/1312585482_BetterReportScreen.md)：`BRSPage_Units.lua:899–908` 的全局 `Events.UnitUpgraded` 回调在报告可见时无条件调用 `sort_units`，但排序上下文 `tUnitSort` 只在报告内升级按钮回调赋值，初始 `parent=nil`；`sort_units:390–405` 直接使用 `m_kUnitDataReport[group].units` 和 `parent.Descend`。外部升级路径可能触发 Lua nil 错误。应增加上下文检查和安全回退。
 
 三份专项报告目前累计 **26 项问题/风险**（含条件性风险和待验证假设），不代表已确认 26 个 Bug。审查仍为静态检查，未运行游戏。
+
+
+## 13. 最新第二轮修复提交专项静态复审
+
+已对提交 `72704cc8b42aa3e5417cc27aceab44385e7de4b4` 的主要补丁及对应现行源码开展静态复审，详见 [第二轮修复静态审查报告](reviews/ROUND2_COMMIT_72704cc_STATIC_REVIEW_zh.md)。
+
+新增复核重点：农庄 `addGameEvent` 虽在每次调用时重新取桥，但注册只在初始化阶段调用，**不能保证框架迟到后自动补注册**；伟人仍依赖历史坐标；地块恢复及金币操作仍缺乏原子性。BRS 的升级排序增加检查，但没有保证升级后旧 UI 实例与新分组一致。MAB 的 nil 防护没有处理二进制边界与缓存失效。
+
+**审查状态**：本轮覆盖 GitHub 变更清单和重点补丁/调用链，未完成全部 34 个变更文件的逐行语义验证；仅静态审查，不作原生崩溃根因断言。
