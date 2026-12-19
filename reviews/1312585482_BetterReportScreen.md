@@ -80,3 +80,23 @@
 ### 二次复审结论
 
 比起此前偏泛化的 UI 兼容性猜测，**BRS-07 的条件性标签索引错位具有更直接的源码证据**。这仍属于 UI 行为问题，不是原生崩溃归因证据。此次复审仍未覆盖 BRS 全部 32 个文件。
+
+
+## 第三轮补充：明确拼写缺陷（2026-12-19）
+
+### BRS-09 · 中 · `platerID` 拼写错误导致观察者保护失效
+
+**位置**：`mods_src/1312585482/BRSPage_Units.lua:29-35`。
+
+```lua
+local playerID: number = Game.GetLocalPlayer();
+if playerID == PlayerTypes.NONE or platerID == PlayerTypes.OBSERVER then
+    UI.DataError("Unable to get valid playerID for report screen.");
+    return;
+end
+local player:table = Players[playerID];
+```
+
+`platerID` 没有在该函数内定义，和 `playerID` 拼写不一致。普通 Lua 中读取未定义全局变量返回 nil，因此第二个条件恒为 false（除非外部意外设置同名全局）；当玩家是 OBSERVER 且不是 NONE 时，该防护不会生效，随后访问 `Players[playerID]` 存在异常风险。
+
+**建议**：将 `platerID` 改为 `playerID`；增加观察者状态的 UI 回归测试。**这是确认的源码拼写缺陷**，但尚无证据证明它引起原生崩溃。
