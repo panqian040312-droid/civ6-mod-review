@@ -156,3 +156,10 @@
 在 `mods_src/1312585482/BRSPage_Units.lua:29-35` 发现 `platerID == PlayerTypes.OBSERVER`，但局部变量实际为 `playerID`。这会导致观察者保护条件失效。详见 [BRS 专项报告 BRS-09](reviews/1312585482_BetterReportScreen.md)。
 
 目前三份专项报告合计 **25 项发现/风险**，其中此项为可直接确认的拼写缺陷。其余条目仍应按各自证据等级区分。审查范围仍严格限定为三个已收录 Mod；全量逐行检查未完成。
+
+
+## 12. 第四轮静态复审：BRS 单位升级事件
+
+新增 [BRS-10](reviews/1312585482_BetterReportScreen.md)：`BRSPage_Units.lua:899–908` 的全局 `Events.UnitUpgraded` 回调在报告可见时无条件调用 `sort_units`，但排序上下文 `tUnitSort` 只在报告内升级按钮回调赋值，初始 `parent=nil`；`sort_units:390–405` 直接使用 `m_kUnitDataReport[group].units` 和 `parent.Descend`。外部升级路径可能触发 Lua nil 错误。应增加上下文检查和安全回退。
+
+三份专项报告目前累计 **26 项问题/风险**（含条件性风险和待验证假设），不代表已确认 26 个 Bug。审查仍为静态检查，未运行游戏。
