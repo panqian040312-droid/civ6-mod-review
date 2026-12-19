@@ -59,3 +59,24 @@
 4. 在 UI 报告打开/关闭与大量单位、城市、交易数据时采集性能与错误日志。
 
 **结论：现有日志未证实 BRS 自身数据库加载错误；发现数项可防御性改进和兼容性风险，暂不应把它列为原生崩溃的主要嫌疑。**
+
+
+## 二次复审补充（2026-12-19）
+
+本次重新读取 `reportscreen.lua:285-345,610-689`、`BRSPage_Deals.lua:10-35,85-115`、`BetterReportScreen.modinfo:70-112` 并与初审交叉核对。
+
+### BRS-07 · 中高 · 可选 Gossip 标签导致固定索引错位（新发现）
+
+`reportscreen.lua:619-621` 仅在 `CAPABILITY_GOSSIP_REPORT` 存在时加入 Gossip 标签；但第 677-681 行仍固定用 `Open(5)`、`Open(6)`、`Open(7)`、`Open(8)`、`Open(9)` 打开 Deals、Units、Policies、Minors、Cities2。若 Gossip 未加入，后续标签顺序前移一位，报告列表按钮可能打开错误标签，末尾的 `Open(9)` 甚至可能越界。**条件性逻辑缺陷确认**；实际游戏是否提供 Gossip capability 需验证。建议使用构建标签时返回的实际索引，或根据 capability 计算偏移，而不是硬编码。
+
+### BRS-08 · 中 · 无效本地玩家检查发生在标签选择之后（新发现）
+
+`reportscreen.lua:294-315` 在 `Open` 中先 `m_tabs.SelectTab(m_kCurrentTab)`（305 行），之后才检查 `Game.GetLocalPlayer()` 是否为 NONE/OBSERVER（308-313 行）。选中标签可能立即调用数据获取逻辑，因此后面的检查无法保证安全。应在选中标签之前验证玩家，或使各标签数据函数统一安全返回空数据。
+
+### BRS-01 证据等级修正
+
+`BRS_UpdateDatabase` 的 `LoadOrder=1`，`RLL_Database` 未显式设置 LoadOrder；**默认顺序可能正是作者预期的 0 → 1**，而且现有日志没有 BRS 加载失败。因此此项不应描述为确认错误，维持“顺序依赖、待验证”。
+
+### 二次复审结论
+
+比起此前偏泛化的 UI 兼容性猜测，**BRS-07 的条件性标签索引错位具有更直接的源码证据**。这仍属于 UI 行为问题，不是原生崩溃归因证据。此次复审仍未覆盖 BRS 全部 32 个文件。
