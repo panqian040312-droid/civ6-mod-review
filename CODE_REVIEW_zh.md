@@ -123,3 +123,18 @@
 ### 跨 Mod 复核结论
 
 两个 Mod 都有依赖事件或状态刷新时序的逻辑；它们的错误路径可能造成 Lua 运行错误或游戏状态异常，但目前没有证据证明直接导致原生 `EXCEPTION_ACCESS_VIOLATION` 或堆损坏。MAB 的负数编码问题需确认是否存在实际负数数据；农庄的特殊改良设施先删除问题需确认设计意图。现有两份专项报告均为**明确限定覆盖范围的静态审查**，不是全部源码逐行检查完成证明。第三个 Mod（Better Report Screen）尚未形成专项审查。
+
+
+## 9. 第三个 Mod：Better Report Screen (1312585482)
+
+[Better Report Screen 专项代码审查](reviews/1312585482_BetterReportScreen.md) 已提交。记录 BRS-01 至 BRS-06，重点是 `RLLReports` 表的加载顺序依赖、动态 UI 事件 nil 风险、交易条目异常分支、无本地玩家场景以及 ReportScreen 替换冲突。
+
+### 三个 Mod 汇总
+
+| Mod | 专项报告 | 当前结论 |
+|---|---|---|
+| 农庄区域与大农业家 `3516350860` | [审查](reviews/3516350860_AgriculturalDistrict.md) | 先修改后验证、事件桥缺失、地块恢复不完整风险；优先验证 |
+| Modular Adjacency Bonuses `3429735059` | [审查](reviews/3429735059_MAB_Core.md) | 加成编码边界、缓存/属性清理、UI 刷新风险；需数据与运行验证 |
+| Better Report Screen `1312585482` | [审查](reviews/1312585482_BetterReportScreen.md) | 未发现既有日志中可归责的 SQL 加载错误；存在 UI 容错及兼容性风险 |
+
+**合并结论**：三个专项报告均已建立，但各自都明确列出实际检查范围；尚未完成全部 92 个 `mods_src/` 文件的逐行语义审计。32 次原生崩溃的根因仍未证实，不应把任何一个静态风险直接认定为根因。
