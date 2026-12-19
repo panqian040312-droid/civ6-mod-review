@@ -100,3 +100,16 @@ local player:table = Players[playerID];
 `platerID` 没有在该函数内定义，和 `playerID` 拼写不一致。普通 Lua 中读取未定义全局变量返回 nil，因此第二个条件恒为 false（除非外部意外设置同名全局）；当玩家是 OBSERVER 且不是 NONE 时，该防护不会生效，随后访问 `Players[playerID]` 存在异常风险。
 
 **建议**：将 `platerID` 改为 `playerID`；增加观察者状态的 UI 回归测试。**这是确认的源码拼写缺陷**，但尚无证据证明它引起原生崩溃。
+
+
+## 第四轮静态复审（2026-12-19）
+
+### BRS-10 · 高 · UnitUpgraded 回调可能在没有排序上下文时解引用 nil
+
+`BRSPage_Units.lua:24` 将 `tUnitSort` 初始化为 `{type="",group="",parent=nil}`；只有报告内升级按钮的回调（第 629–634 行）才填充三个字段。但 `InitializeUnits` 在第 899–908 行订阅**全局** `Events.UnitUpgraded`，只检查 `ContextPtr:IsHidden()`，随后无条件调用 `sort_units(tUnitSort.type,tUnitSort.group,tUnitSort.parent)`。
+
+`sort_units` 第 390–405 行立即访问 `m_kUnitDataReport[group].units` 和 `parent.Descend`。因此只要报告 UI 可见时有单位通过**其他途径**升级（例如外部界面、事件脚本），而不是该报告里的升级按钮设置了 `tUnitSort`，就可能发生 nil 解引用。即使是该按钮触发，原单位升级后所在分组可能改变，旧 `group` 也可能不再有效。
+
+**修复建议**：升级事件回调先检查 `tUnitSort.parent`、`tUnitSort.group`、`m_kUnitDataReport[tUnitSort.group]`，无上下文时仅刷新数据而不排序；优先在事件中基于实际升级单位重建分组，并考虑清空过期的排序上下文。
+
+**证据等级**：跨函数代码路径确认；具体游戏内触发未测试。不是原生崩溃的直接证据。
