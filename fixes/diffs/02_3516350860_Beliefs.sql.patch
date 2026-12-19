@@ -1,0 +1,16 @@
+--- a/3516350860/Gameplay/Beliefs.sql
++++ b/3516350860/Gameplay/Beliefs.sql
+@@ -102,6 +102,9 @@
+ VALUES
+ 	('REQ_C_PLOT_HAS_AGRICULTURE',											'DistrictType',		'DISTRICT_C_AGRICULTURE');
+ 
++-- [修复] 当前游戏版本(1.0.12.74)的 Gameplay Schema 没有 BeliefsSortIndex 表
++--        （只有 Beliefs / BeliefClasses / BeliefModifiers），原语句会导致
++--        [Gameplay] ERROR: no such table: BeliefsSortIndex。注释掉，信条排序使用默认值。
+ -- 信条排序
+-insert or replace into BeliefsSortIndex (BeliefType,			SortIndex)
+-	values ('BELIEF_C_MONASTERY_ECONOMY',				116);
+\ No newline at end of file
++-- insert or replace into BeliefsSortIndex (BeliefType, SortIndex)
++-- 	values ('BELIEF_C_MONASTERY_ECONOMY', 116);
+\ No newline at end of file

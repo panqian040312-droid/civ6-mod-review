@@ -1,0 +1,30 @@
+# Database.log distinct errors — session 2026-12-19 17:17:37 ~ 17:18:49 (dump 2548A91F9DA4F9B16)
+
+
+## x88: [Localization] ERROR: UNIQUE constraint failed: LocalizedText.Language, LocalizedText.Tag
+[2375530.287] [Gameplay]: Passed Validation.
+[2375530.887] [Localization] ERROR: UNIQUE constraint failed: LocalizedText.Language, LocalizedText.Tag
+[2375530.887] [Localization]: While executing - 'insert into LocalizedText('Tag', 'Language', 'Text') values (?, ?, ?);'
+[2375530.896] [Localization]: In XMLSerializer while inserting row into table insert into LocalizedText('Tag', 'Language', 'Text') with  values (LOC_NEW_ADJACENCY_BONUS_BY_RUIVO_NAME, zh_Hant_HK, [COLOR:ResGoldLabelCS]【未來已至】模組化相鄰加成[ENDCOLOR]·[COLOR:PiratesButtonCS]核心[ENDCOLOR], ).
+
+
+## x3: [Configuration] ERROR: no such table: GlobalParameters
+[2375530.897] [Localization] ERROR: UNIQUE constraint failed: LocalizedText.Language, LocalizedText.Tag
+[2375530.897] [Configuration] ERROR: no such table: GlobalParameters
+[2375531.638] [Configuration]: Validating Foreign Key Constraints...
+[2375531.639] [Configuration]: Passed Validation.
+
+
+## x1: [Gameplay] ERROR: no such table: BeliefsSortIndex
+[2375562.217] [Localization] ERROR: UNIQUE constraint failed: LocalizedText.Language, LocalizedText.Tag
+[2375576.782] [Gameplay] ERROR: no such table: BeliefsSortIndex
+[2375576.837] [Gameplay]: Validating Foreign Key Constraints...
+[2375576.849] [Gameplay]: Passed Validation.
+
+
+# Full list of 'no such table / no such column' lines with timestamps
+
+[2375530.897] [Configuration] ERROR: no such table: GlobalParameters
+[2375546.190] [Configuration] ERROR: no such table: GlobalParameters
+[2375561.759] [Configuration] ERROR: no such table: GlobalParameters
+[2375576.782] [Gameplay] ERROR: no such table: BeliefsSortIndex

@@ -1,0 +1,559 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<GameData>
+	<LocalizedText>
+<!--ENGLISH TEXT-->
+	<!--MOD INFO-->
+		<Row Tag="LOC_NEW_ADJACENCY_BONUS_BY_RUIVO_NAME" Language="en_US">
+			<Text>[COLOR:ResGoldLabelCS][Future is Now] Modular Adjacency Bonuses[ENDCOLOR] · [COLOR:PiratesButtonCS]Core[ENDCOLOR]</Text>
+		</Row>
+		<Row Tag="LOC_NEW_ADJACENCY_BONUS_BY_RUIVO_TEASER" Language="en_US">
+			<Text>This mod introduces a brand new adjacency bonus system.</Text>
+		</Row>
+		<Row Tag="LOC_NEW_ADJACENCY_BONUS_BY_RUIVO_DESCRIPTION" Language="en_US">
+			<Text>[COLOR_FLOAT_CULTURE][ICON_new]This mod introduces a brand new adjacency bonus system that is compatible with almost all mods except in extreme cases.[ENDCOLOR][newline][newline][COLOR_FLOAT_SCIENCE][ICON_new]This mod adds a variety of new adjacency bonuses and can reproduce all possible adjacency bonuses from the vanilla game. On this basis, it allows for more controllable extensions.[newline][ICON_new]Adjacency types include but are not limited to: each adjacent River edge (distinct from the vanilla Commercial Hub's single river adjacency), each adjacent Citizen working a tile (fully expandable to a specialist system).[newline][ICON_new]Adjacency bonus yields include the 6 vanilla yields plus broader yields like Housing, Amenities, Loyalty, and Power.[newline][ICON_new]Additionally, most objects can serve as adjacency sources: Buildings, Policies, Technologies, Civics, Beliefs, etc., and can be re-triggered: e.g., a bonus from a Civilization/Leader Trait can be triggered again by a Building or other object.[ENDCOLOR][newline][newline][COLOR_FLOAT_GOLD][ICON_new]Thanks to all the modder seniors/predecessors for their patient guidance and help, and to the vast number of Civ 6 players for their enthusiastic testing and playing. We work together to create a new future for Civ 6![ENDCOLOR]</Text>
+		</Row>
+	<!--TOOLTIP HEADERS-->
+		<Row Tag="LOC_RUIVO_MODULAR_ADJACENCY_BONUS" Language="en_US">
+			<Text>Modular Adjacency Bonus: </Text>
+		</Row>
+	<!--LIMITS-->
+		<Row Tag="LOC_RUIVO_ONLY_HUMAN" Language="en_US">
+			<Text>Human Only</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ONLY_AI" Language="en_US">
+			<Text>AI Only</Text>
+		</Row>
+	<!--TERRAIN FUNCTIONS-->
+		<Row Tag="LOC_RUIVO_ISMOUNTAIN" Language="en_US">
+			<Text>Mountain</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISHILLS" Language="en_US">
+			<Text>Hills</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISFLATLANDS" Language="en_US">
+			<Text>Flatland</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISWATER" Language="en_US">
+			<Text>Water</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISSHALLOWWATER" Language="en_US">
+			<Text>Shallow Water</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISLAKE" Language="en_US">
+			<Text>Lake</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISCANYON" Language="en_US">
+			<Text>Canyon</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISCOASTALLAND" Language="en_US">
+			<Text>Coastal Land</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISRIVERCROSSING" Language="en_US">
+			<Text>River Basin</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISOPENGROUND" Language="en_US">
+			<Text>Open Terrain</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_ISROUGHGROUND" Language="en_US">
+			<Text>Rough Terrain</Text>
+		</Row>
+	
+	<!--RESOURCE CLASSES-->
+		<Row Tag="LOC_RUIVO_RESOURCECLASS_BONUS" Language="en_US">
+			<Text>Bonus Resource</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_RESOURCECLASS_LUXURY" Language="en_US">
+			<Text>Luxury Resource</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_RESOURCECLASS_STRATEGIC" Language="en_US">
+			<Text>Strategic Resource</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_RESOURCECLASS_ARTIFACT" Language="en_US">
+			<Text>Artifact Resource</Text>
+		</Row>
+
+		<Row Tag="LOC_RUIVO_CLASS_FOOD" Language="en_US">
+			<Text>Food Class</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_CLASS_CULTURE" Language="en_US">
+			<Text>Culture Class</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_CLASS_GOLD" Language="en_US">
+			<Text>Gold Class</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_CLASS_PRODUCTION" Language="en_US">
+			<Text>Production Class</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_CLASS_SCIENCE" Language="en_US">
+			<Text>Science Class</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_CLASS_ORAL_TRADITION" Language="en_US">
+			<Text>Oral Tradition Class</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_CLASS_GODDESS_OF_FESTIVALS" Language="en_US">
+			<Text>Goddess of Festivals Class</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_CLASS_SEA" Language="en_US">
+			<Text>Sea Class</Text>
+		</Row>
+
+	<!--YIELD NAMES-->
+		<Row Tag="LOC_RUIVO_CITY_APPEAL" Language="en_US">
+			<Text>City Appeal</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFCITYGROWTH_NAME" Language="en_US">
+			<Text>City Growth Rate</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFCIVICBOOST_NAME" Language="en_US">
+			<Text>Inspiration Boost</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFTECHNOLOGYBOOST_NAME" Language="en_US">
+			<Text>Technology Boost</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFMULTIPLIER_NAME" Language="en_US">
+			<Text>District {1_YieldType} Modifier</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFPOWER_NAME" Language="en_US">
+			<Text>Power</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFPOWERMODIFIER_NAME" Language="en_US">
+			<Text>Power Modifier</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFTOURISM_NAME" Language="en_US">
+			<Text>Tourism</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFAMENITY_NAME" Language="en_US">
+			<Text>Amenity</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFAIRSLOTS_NAME" Language="en_US">
+			<Text>Air Slots</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFHOUSING_NAME" Language="en_US">
+			<Text>Housing</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFLOYALTY_NAME" Language="en_US">
+			<Text>Loyalty</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFINFLUENCE_NAME" Language="en_US">
+			<Text>Influence</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFFAVOR_NAME" Language="en_US">
+			<Text>Diplomatic Favor</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFTRADEROUTE_NAME" Language="en_US">
+			<Text>Trade Route Capacity</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELFEXTRADISTRICTSLOT_NAME" Language="en_US">
+			<Text>District Slot</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_GREATPERSONPOINTS_NAME" Language="en_US">
+			<Text>{1_GreatPersonType} Points</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_GREATPERSONMULTIPLIER_NAME" Language="en_US">
+			<Text>{1_GreatPersonType} Points Modifier</Text>
+		</Row>
+
+	<!--ADJACENCY SOURCES-->
+	<!--RINGS-->
+		<Row Tag="LOC_RUIVO_RINGS" Language="en_US">
+			<Text>from {1_Rings} rings</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_SELF" Language="en_US">
+			<Text>This Tile</Text>
+		</Row>
+
+	<!--GENERAL-->
+		<Row Tag="LOC_RUIVO_FROM_UNCONDITIONAL_BONUS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon}.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_STORM_HAPPEND" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} storm events in this game.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_STANDARDIZE_TURNS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from Standardized Turn {3_AdjacentSubjectNum}.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_SEA_LEVEL" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Climate Change Points in this game.</Text>
+		</Row>
+		
+	<!--CUSTOM ADJACENT OBJECT-->
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_ROUTE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} Routes within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_UNIT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} Units within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_HIGHEST_HUMAN_YIELD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from the highest {3_AdjacentSubjectNum} {4_CAO} yield among human players.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_RESOURCE_CLASS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} resources within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_TYPETAG_RESOURCE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} resources within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_RESOURCE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} resources within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_IMPROVEMENT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} improvements within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_DISTRICT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} districts within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_FEATURE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} features within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_TERRAIN_SETS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} terrains within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_CAO_TERRAIN" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} terrains within range.</Text>
+		</Row>
+
+	<!--PLOT PROPERTIES-->
+		<Row Tag="LOC_RUIVO_FROM_RINGS_ROUTE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Route levels within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_WORKER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} working Citizens within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_UNIT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Units within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_DISTRICT_AND_WONDER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Districts and Wonders within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_DISTRICT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Districts within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_LAKE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} fresh water Lakes within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_WATER_LEVEL" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} levels of fresh water within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_RESOURCE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Resources within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_WONDERS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} completed man-made Wonders within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_NATIONALPARK" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} National Parks within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_LAND_WATER_PAIR" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Land-Water pairs.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RIVER_CROSSING" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent River edges.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_ROUTE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Route levels.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_ROUTE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Route levels on this tile.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_WORKER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Citizens working.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_UNIT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Units.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_WORKER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Citizens working in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_DISTRICT_AND_WONDER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Districts and Wonders.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_DISTRICT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Districts.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CLIFF" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from adjacent Cliffs.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_LATITUDE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum}% proximity to Equator.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_POLE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum}% proximity to Poles.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_LAKE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Lakes.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_WATER_LEVEL" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Water levels.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_WATER_LEVEL" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Water levels on this tile.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_RESOURCE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent Resources.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_ADJACENT_WONDERS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} adjacent completed Wonders.</Text>
+		</Row>
+
+	<!--PLOT PROPERTIES: UI-->
+		<Row Tag="LOC_RUIVO_FROM_UI_SELF_UNIT_LEVELS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Unit levels on this tile.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_ADJACENT_UNIT_LEVELS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Unit levels on adjacent tiles.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_RINGS_UNIT_LEVELS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Unit levels within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_SELF_APPEAL" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Appeal on this tile.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_ADJACENT_APPEAL" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Appeal on adjacent tiles.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_RINGS_APPEAL" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Appeal within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_RINGS_CAO_YIELD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} {4_CAO} yield of tiles within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_ADJACENT_YIELD_FOOD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} [ICON_Food] Food on adjacent tiles.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_ADJACENT_YIELD_PRODUCTION" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} [ICON_Production] Production on adjacent tiles.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_ADJACENT_YIELD_GOLD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} [ICON_Gold] Gold on adjacent tiles.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_ADJACENT_YIELD_SCIENCE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} [ICON_Science] Science on adjacent tiles.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_ADJACENT_YIELD_CULTURE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} [ICON_Culture] Culture on adjacent tiles.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_ADJACENT_YIELD_FAITH" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} [ICON_Faith] Faith on adjacent tiles.</Text>
+		</Row>
+
+	<!--DISTRICT PROPERTIES-->
+		<Row Tag="LOC_RUIVO_FROM_SELF_YIELD_FOOD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} [ICON_Food] Food yield of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_YIELD_PRODUCTION" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} [ICON_Production] Production yield of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_YIELD_GOLD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} [ICON_Gold] Gold yield of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_YIELD_SCIENCE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} [ICON_Science] Science yield of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_YIELD_CULTURE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} [ICON_Culture] Culture yield of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_YIELD_FAITH" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} [ICON_Faith] Faith yield of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_DISTRICT_MAX_HP" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Max HP of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_DISTRICT_DAMAGE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Damage taken by this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_DISTRICT_REMAIN_HP" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Remaining HP of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_WALL_MAX_HP" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Max HP of Walls in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_WALL_DAMAGE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Damage taken by Walls in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_WALL_REMAIN_HP" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Remaining HP of Walls in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_DISTRICT_DAMAGE_PERCENT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum}% Damage ratio of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_DISTRICT_REMAIN_HP_PERCENT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum}% Remaining HP ratio of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_WALL_DAMAGE_PERCENT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum}% Damage ratio of Walls in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_WALL_REMAIN_HP_PERCENT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum}% Remaining HP ratio of Walls in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_DISTRICT_MAX_HP" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Max HP of districts within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_DISTRICT_DAMAGE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Damage taken by districts within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_DISTRICT_REMAIN_HP" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Remaining HP of districts within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_WALL_MAX_HP" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Max HP of Walls within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_WALL_DAMAGE" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Damage taken by Walls within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_WALL_REMAIN_HP" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Remaining HP of Walls within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SELF_DEFENSE_STRENGTH" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Defense Strength of this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_DEFENSE_STRENGTH" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Defense Strength of districts within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_RINGS_DISTRICTS_CAO_YIELD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} {4_CAO} yield of districts within range.</Text>
+		</Row>
+		
+	<!--DISTRICT PROPERTIES: UI-->
+		<Row Tag="LOC_RUIVO_FROM_UI_SELF_AIR_SLOTS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Air Slots in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_RINGS_AIR_SLOTS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} Air Slots of districts within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_SELF_AIR_UNITS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Air Units in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_RINGS_AIR_UNITS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Air Units within range.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_SELF_SURPLUS_AIR_SLOTS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} surplus Air Slots in this district.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_RINGS_SURPLUS_AIR_SLOTS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} surplus Air Slots within range.</Text>
+		</Row>
+
+	<!--CITY PROPERTIES-->
+		<Row Tag="LOC_RUIVO_FROM_CITY_POPULATION" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Population in city</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CITY_TOTAL_HOUSING" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Housing in city</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CITY_SURPLUS_HOUSING" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Surplus Housing in city</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CITY_DISTRICTS_NUM" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Districts in city (excluding City Center)</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CITY_SURPLUS_FOOD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Surplus Food in city</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CITY_SURPLUS_AMENITIES" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Surplus Amenities in city</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CITY_SURPLUS_AMENITIES_OVER_HIGHEST_LEVEL_HAPPINESS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Surplus Amenities exceeding Ecstatic</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CITY_DEFENSE_STRENGTH" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} City Center Defense Strength</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CITY_CAO_YIELD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} yield in city</Text>
+		</Row>
+
+	<!--CITY PROPERTIES: UI-->
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_DISTRICT_SLOT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} District Slots in city</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_SURPLUS_DISTRICT_SLOT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Surplus District Slots in city</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_FREE_POWER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Renewable Power in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_TEMPORARY_POWER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Temporary Power in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_REQUIRED_POWER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Required Power in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_CURRENT_POWER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Total Power in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_SURPLUS_POWER" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Surplus Power in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_POWER_RATIO" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum}% Power Ratio in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_LOYALTY_PERTURN" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Loyalty per turn in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_LOYALTY_PERCENT" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum}% Loyalty in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_INCOMING_ROUTES" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Incoming Trade Routes in city.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_UI_CITY_OUTGOING_ROUTES" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Outgoing Trade Routes in city.</Text>
+		</Row>
+
+	<!--PLAYER PROPERTIES-->
+		<Row Tag="LOC_RUIVO_FROM_PLAYER_TECHS_NUM" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Technologies researched.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_PLAYER_CIVICS_NUM" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Civics researched.</Text>
+		</Row>
+
+		<Row Tag="LOC_RUIVO_FROM_SLOT_MILITARY" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Military Policy Slots.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SLOT_ECONOMIC" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Economic Policy Slots.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SLOT_DIPLOMATIC" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Diplomatic Policy Slots.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SLOT_GREAT_PERSON" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Great Person Policy Slots.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_SLOT_WILDCARD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Wildcard Policy Slots.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_PLAYER_TOTAL_UNITS" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Total Units.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_PLAYER_RESOURCES_TYPES" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Resource Types owned.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_OUTGOING_ROUTES" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} Outgoing Trade Routes.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_CAO_IMPROVEMENT_RESOURCE_TYPES" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} {4_CAO} Improved Resource Types.</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_FROM_PLAYER_CAO_YIELD" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from total {3_AdjacentSubjectNum} {4_CAO} yield of player.</Text>
+		</Row>
+
+	<!--PLAYER PROPERTIES: UI-->
+		<Row Tag="LOC_RUIVO_FROM_UI_MILITARY_STRENGTH" Language="en_US">
+			<Text>+{1_iBonus} {2_YieldIcon} from {3_AdjacentSubjectNum} [ICON_Strength] Military Strength.</Text>
+		</Row>
+
+	<!--DISTRICT DETAILS POPUP-->
+		<Row Tag="LOC_RUIVO_POPUP_HEADER" Language="en_US">
+			<Text>District Details</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_POPUP_BONUS_TITLE" Language="en_US">
+			<Text>Inherent Bonus</Text>
+		</Row>
+		<Row Tag="LOC_RUIVO_POPUP_NO_GLOBAL_BONUS" Language="en_US">
+			<Text>No Inherent Bonus</Text>
+		</Row>
+	<!--DISTRICT DETAILS POPUP-->
+
+	</LocalizedText>
+</GameData>

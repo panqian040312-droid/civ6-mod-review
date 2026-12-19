@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AgriculturalDistrict_Civilopedia -->
+<!-- Author: Ophidy -->
+<!-- DateCreated: 12/24/2024 3:16:48 PM -->
+<GameData>
+	<CivilopediaPageQueries>
+		<Update>
+			<Where SQL='SELECT ResourceType as PageId, ResourceClassType as PageGroupId, "Resource" as PageLayoutId, Name, null as Tooltip FROM Resources'/>
+			<Set SQL='SELECT ResourceType as PageId, ResourceClassType as PageGroupId, "Resource" as PageLayoutId, Name, null as Tooltip FROM Resources WHERE ResourceType NOT LIKE "RESOURCE_C_ALCOHOL_%" OR ResourceType = "RESOURCE_C_ALCOHOL_GENERAL"'/>
+		</Update>
+	</CivilopediaPageQueries>
+	<CivilopediaPageLayouts>
+		<Row PageLayoutId="AlcoholInfo" ScriptTemplate="AlcoholInfo"/>
+	</CivilopediaPageLayouts>
+
+	<CivilopediaPageLayoutChapters>
+		<Row PageLayoutId="AlcoholInfo" ChapterId="HISTORY" SortIndex="10"/>
+	</CivilopediaPageLayoutChapters>
+
+
+	<CivilopediaPageGroups>
+		<Row SectionID="RESOURCES" PageGroupId="Alcohols" Name="LOC_RESOURCE_C_ALCOHOL_GENERAL_NAME" Tooltip="" VisibleIfEmpty="false" SortIndex="100"/>
+	</CivilopediaPageGroups>
+
+	<CivilopediaPageQueries>
+		<Row SectionId="RESOURCES" PageGroupIdColumn="PageGroupId" TooltipColumn="Tooltip" SortIndex="100">
+			<SQL>SELECT ResourceType as PageId, "Alcohols" as PageGroupId, "AlcoholInfo" as PageLayoutId, Name, null as Tooltip FROM Resources WHERE ResourceType LIKE "RESOURCE_C_ALCOHOL_%" AND ResourceType != "RESOURCE_C_ALCOHOL_GENERAL"</SQL>
+		</Row>
+	</CivilopediaPageQueries>
+</GameData>

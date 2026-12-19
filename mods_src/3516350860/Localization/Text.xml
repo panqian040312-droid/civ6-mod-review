@@ -1,0 +1,509 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text -->
+<!-- Author: 26640 -->
+<!-- DateCreated: 11/19/2024 10:53:21 PM -->
+<GameData>
+	<LocalizedText>
+<!-- District & Building name -->
+		<Replace Tag="LOC_DISTRICT_C_AGRICULTURE_NAME" Language="zh_Hans_CN">
+			<Text>农庄</Text>
+		</Replace>
+		<Replace Tag="LOC_DISTRICT_C_AGRICULTURE_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>您的城市中集约的农业生产设施。无法建造在雪地上。</Text>
+		</Replace>
+		<Replace Tag="LOC_DIS_C_IKU_NAME" Language="zh_Hans_CN">
+			<Text>亩田</Text>
+		</Replace>
+		<Replace Tag="LOC_DIS_C_IKU_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>巴比伦特色集约化农业生产设施，取代农庄。[NEWLINE][NEWLINE]从全国每种已开发的种植园或农场资源获得+1 [ICON_FOOD] 食物相邻加成。周围在岗 [ICON_CITIZEN] 公民超过3时，也获得相当于相邻加成的 [ICON_FAITH] 信仰值；周围在岗 [ICON_CITIZEN] 公民超过6时，也获得相当于相邻加成的 [ICON_SCIENCE] 科技值。无法建造在雪地上。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_INLAND_WATERWAY_PORT_NAME" Language="zh_Hans_CN">
+			<Text>河运码头</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_INLAND_WATERWAY_PORT_REQ_NAME" Language="zh_Hans_CN">
+			<Text>农庄相邻河流</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_FOOD_MILLS_NAME" Language="zh_Hans_CN">
+			<Text>磨坊</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_IRRIGATION_DITCH_NAME" Language="zh_Hans_CN">
+			<Text>灌渠</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_CAOYUN_NAME" Language="zh_Hans_CN">
+			<Text>漕运总督署</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_MANOR_HOUSE_NAME" Language="zh_Hans_CN">
+			<Text>庄园</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_BREWERY_NAME" Language="zh_Hans_CN">
+			<Text>酿造工坊</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_FOOD_PROCESSING_FACTORY_NAME" Language="zh_Hans_CN">
+			<Text>食品加工厂</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_GREENHOUSE_NAME" Language="zh_Hans_CN">
+			<Text>温室</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_FERTILIZER_PLANT_NAME" Language="zh_Hans_CN">
+			<Text>化肥厂</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_AGRICULTURE_ACADEMY_NAME" Language="zh_Hans_CN">
+			<Text>农学院</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_ECOLOGICAL_FARM_NAME" Language="zh_Hans_CN">
+			<Text>生态农庄</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_VERTICAL_FARM_NAME" Language="zh_Hans_CN">
+			<Text>立体农场</Text>
+		</Replace>
+
+<!-- District Adjacency -->
+		<Replace Tag="LOC_C_AGR_DISTRICT_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的区域。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_RIVER_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的河流。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_GOVERMENT_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的市政广场。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_CANAL_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的运河。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_AQUEDUCT_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的水渠。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_DAM_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的堤坝。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_MBANZA_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的姆班赞。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_IKANDA_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的伊坎达。</Text>
+		</Replace>
+
+		<Replace Tag="LOC_C_AGR_CAMP_HALF_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的营地。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PASTURE_HALF_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的牧场。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_CAMP_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的营地。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PASTURE_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的牧场。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_FARM_HALF_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的农场。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PLANTATION_HALF_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的种植园。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_FARM_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的农场。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PLANTATION_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的种植园。</Text>
+		</Replace>
+
+		<Replace Tag="LOC_C_AGR_CHATEAU_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的城堡。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_KAHOKIA_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的卡霍基亚土墩。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PA_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的帕堡。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_OUTBACK_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的内陆牧场。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_TERRACE_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的梯田。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_POLDER_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的圩田。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_LAND_POLDER_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的淤滩圩田。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_MEKEWAP_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的棚屋。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_STEPWELL_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的梯井。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_HACIENDA_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的大庄园。</Text>
+		</Replace>
+
+		<Replace Tag="LOC_C_AGR_FLOODPLAINS_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的沙漠泛滥平原。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_FLOODPLAINSGRASSLAND_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的草原泛滥平原。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_FLOODPLAINSPLAINS_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的平原泛滥平原。</Text>
+		</Replace>
+
+		<Replace Tag="LOC_C_IKU_FLOODPLAINS_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的沙漠泛滥平原。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_FLOODPLAINSGRASSLAND_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的草原泛滥平原。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_FLOODPLAINSPLAINS_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的平原泛滥平原。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_DISTRICT_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的区域。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_RIVER_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的河流。</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_DISTRICT_GOVERMENT_FOOD" Language="zh_Hans_CN">
+			<Text>+{1_num} [ICON_FOOD] 粮食来自相邻的市政广场。</Text>
+		</Replace>
+<!-- Building desc -->
+		<Replace Tag="LOC_BUILDING_C_INLAND_WATERWAY_PORT_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>通往本城的国内贸易路线+2 [ICON_FOOD] 食物。为相邻同名河流的每座河运码头+1 [ICON_FOOD] 食物。必须沿河建造。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_INLAND_WATERWAY_PORT_REQ_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>该城的农庄相邻河流</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_FOOD_MILLS_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本城拥有牧场时+2 [ICON_FOOD] 食物。解锁“工程”科技后本城每个人口+0.4 [ICON_FOOD] 食物。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_IRRIGATION_DITCH_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本城位于淡水单元格的种植园、农场+1 [ICON_FOOD] 食物。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_CAOYUN_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>通往本城的国内贸易路线+2 [ICON_FOOD] 食物、+2 [ICON_PRODUCTION] 生产力。6个单元格内的运河+3 [ICON_FOOD] 食物、+3 [ICON_PRODUCTION] 生产力。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_MANOR_HOUSE_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本城种植园、牧场、农场、营地奢侈品资源+1 [ICON_CULTURE] 文化。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_MANOR_HOUSE_DESCRIPTION_HD" Language="zh_Hans_CN">
+			<Text>本城种植园、牧场、农场、营地奢侈品资源+2 [ICON_CULTURE] 文化。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_BREWERY_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>获得一份文明特色饮品奢侈品资源。所在区域 [ICON_FOOD] 食物相邻加成+50%。获得相当于所在区域 [ICON_FOOD] 食物相邻加成的 [ICON_GOLD] 金币。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_FOOD_PROCESSING_FACTORY_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本城+10% [ICON_FOOD] 食物。获得相当于所在区域 [ICON_FOOD] 食物相邻加成的 [ICON_PRODUCTION] 生产力。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_GREENHOUSE_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本城冻土、雪地单元格+2 [ICON_FOOD] 食物，允许在冻土上建造农场，种植园、农场+5 [ICON_GOLD] 金币。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_FERTILIZER_PLANT_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>6个单元格内种植园、农场+2 [ICON_FOOD] 食物（不会重复收到此加成）。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_AGRICULTURE_ACADEMY_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本城农场、种植园、牧场、营地+2 [ICON_SCIENCE] 科技值。获得相当于所在区域 [ICON_FOOD] 食物相邻加成的 [ICON_SCIENCE] 科技值。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_ECOLOGICAL_FARM_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本城单元格+1魅力。本城位于迷人或以上魅力的农场、种植园、牧场、营地+1 [ICON_CULTURE] 文化、+2 [ICON_GOLD] 金币，惊艳或以上魅力则加成翻倍。获得相当于所在区域 [ICON_FOOD] 食物相邻加成的 [ICON_CULTURE] 文化值。</Text>
+		</Replace>
+		<Replace Tag="LOC_BUILDING_C_VERTICAL_FARM_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>本城+10% [ICON_FOOD] 食物。获得相当于所在区域 [ICON_FOOD] 食物相邻加成的 [ICON_PRODUCTION] 生产力。全国+20% [ICON_GreatAgriculturalist] 大农学家点数。</Text>
+		</Replace>
+
+<!-- Policies & Projects -->
+		<Replace Tag="LOC_PROJECT_ENHANCE_DISTRICT_C_AGRICULTURE_NAME" Language="zh_Hans_CN">
+			<Text>开垦土地</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_ENHANCE_DISTRICT_C_AGRICULTURE_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>基于区域的项目，每回合提供 [ICON_FOOD] 食物、完成后提供 [ICON_GreatAgriculturalist] 大农业家点数。</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_ENHANCE_DISTRICT_C_AGRICULTURE_DESCRIPTION_HD" Language="zh_Hans_CN">
+			<Text>基于区域的项目，“历史哲学”解锁，每回合提供 [ICON_FOOD] 食物。完成后提供 [ICON_GreatAgriculturalist] 大农业家点数。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FEUDAL_ECONOMY_NAME" Language="zh_Hans_CN">
+			<Text>劝课农桑</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FEUDAL_ECONOMY_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>来自农庄的 [ICON_FOOD] 食物相邻加成+50%。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_PHYSIOCRACY_NAME" Language="zh_Hans_CN">
+			<Text>重农主义</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_PHYSIOCRACY_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>农庄相邻商业中心时，二者相邻加成均+50%。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_ENCLOSURE_MOVEMENT_NAME" Language="zh_Hans_CN">
+			<Text>圈地运动</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_ENCLOSURE_MOVEMENT_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>社区取代农场时，根据单元格每点魅力获得100 [ICON_GOLD] 金币。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_LAND_REFORM_NAME" Language="zh_Hans_CN">
+			<Text>土地所有制改革</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_LAND_REFORM_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>农庄相邻商业中心时，二者相邻加成均+50%；社区取代农场时，根据单元格每点魅力获得100 [ICON_GOLD] 金币。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_CROP_INTRODUCTION_NAME" Language="zh_Hans_CN">
+			<Text>作物交换</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_CROP_INTRODUCTION_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>每座位于首都所处大陆以外的大陆的城市农业区为所有城市+5 [ICON_FOOD] 食物、+8 [ICON_GOLD] 金币。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_HYBRIDBREEDING_NAME" Language="zh_Hans_CN">
+			<Text>杂交育种</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_HYBRIDBREEDING_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>每座位于首都所处大陆以外的大陆的城市农业区为所有城市+8 [ICON_FOOD] 食物、+8 [ICON_SCIENCE] 科技、+10 [ICON_GOLD] 金币。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_SILICON_VALLEY_NAME" Language="zh_Hans_CN">
+			<Text>硅谷</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_SILICON_VALLEY_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>社区取代农场时，根据单元格每点魅力获得50 [ICON_SCIENCE] 科技。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FILM_STUDIO_NAME" Language="zh_Hans_CN">
+			<Text>影视基地</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FILM_STUDIO_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>社区取代农场时，根据单元格每点魅力获得50 [ICON_CULTURE] 文化。</Text>
+		</Replace>
+
+		<Replace Tag="LOC_POLICY_FEUDAL_ECONOMY_DESCRIPTION_HD" Language="zh_Hans_CN">
+			<Text>来自农庄的 [ICON_FOOD] 食物相邻加成+50%。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FEUDAL_ENCLOSURE_MOVEMENT_DESCRIPTION_HD" Language="zh_Hans_CN">
+			<Text>社区取代农场时，根据单元格每点魅力获得400 [ICON_GOLD] 金币。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FEUDAL_SILICON_VALLEY_HD" Language="zh_Hans_CN">
+			<Text>社区取代农场时，根据单元格每点魅力获得200 [ICON_SCIENCE] 科技。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FILM_STUDIO_DESCRIPTION_HD" Language="zh_Hans_CN">
+			<Text>社区取代农场时，根据单元格每点魅力获得200 [ICON_CULTURE] 文化。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_AGRICULTURAL_REFORM_NAME" Language="zh_Hans_CN">
+			<Text>农业改革</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_AGRICULTURAL_REFORM_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>来自农庄的 [ICON_FOOD] 食物相邻加成+100%。</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_AGRICULTURAL_COOPERATIVE_NAME" Language="zh_Hans_CN">
+			<Text>农业合作社</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_AGRICULTURAL_COOPERATIVE_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>来自农庄的 [ICON_FOOD] 食物相邻加成+100%；拥有农庄的城市建设工业区及其建筑+50% [ICON_PRODUCTION] 生产力。</Text>
+		</Replace>
+
+<!-- Belief -->
+	<Replace Tag="LOC_BELIEF_C_MONASTERY_ECONOMY_NAME" Language="zh_Hans_CN">
+			<Text>寺庙庄园</Text>
+	</Replace>
+	<Replace Tag="LOC_BELIEF_C_MONASTERY_ECONOMY_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>允许使用 [ICON_FAITH] 信仰购买农庄建筑，购买农庄建筑的花费-20%。农庄区域的 [ICON_FOOD] 食物相邻加成也提供 [ICON_Faith] 粮食。</Text>
+	</Replace>
+	<Replace Tag="LOC_BELIEF_C_MONASTERY_ECONOMY_DESCRIPTION_HD" Language="zh_Hans_CN">
+			<Text>允许使用 [ICON_FAITH] 信仰购买农庄建筑，购买农庄建筑的花费-20%。信仰此宗教的城市来自农庄的 [ICON_FOOD] 食物相邻加成+100%。</Text>
+	</Replace>
+
+<!-- Wonders -->
+	<Replace Tag="LOC_BUILDING_HANGING_GARDENS_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>拥有农庄的城市+1区域位、+1宜居度。必须建在河流旁边。</Text>
+	</Replace>
+	<Replace Tag="LOC_BUILDING_MACHU_PICCHU_DESCRIPTION" Language="zh_Hans_CN">
+			<Text>山脉单元格为所有城市的商业中心、剧院广场、农庄及工业区提供标准的相邻加成。[NEWLINE][NEWLINE]必须修建在无火山的山脉单元格中。</Text>
+	</Replace>
+	<Replace Tag="LOC_BUILDING_HANGING_GARDENS_DESCRIPTION_HD" Language="zh_Hans_CN">
+			<Text>拥有农庄的城市+1区域位、+10% [ICON_FOOD] 食物。必须建在河流旁边。</Text>
+	</Replace>
+	<Replace Tag="LOC_BUILDING_MACHU_PICCHU_DESCRIPTION_HD" Language="zh_Hans_CN">
+			<Text>山脉单元格为所有城市的商业中心、剧院广场、农庄及工业区提供标准的相邻加成。所有靠山的区域（不包含奇观）+2 [ICON_FOOD] 食物。[NEWLINE][NEWLINE]必须修建在无火山的山脉单元格中。</Text>
+	</Replace>
+
+<!-- ALCOHOL_CIVILIZATION -->
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_AMERICA_NAME" Language="zh_Hans_CN">
+			<Text>波本威士忌</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ARABIA_NAME" Language="zh_Hans_CN">
+			<Text>亚力酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_AUSTRALIA_NAME" Language="zh_Hans_CN">
+			<Text>原住民树汁酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_AZTEC_NAME" Language="zh_Hans_CN">
+			<Text>龙舌兰酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_BABYLON_STK_NAME" Language="zh_Hans_CN">
+			<Text>巴比伦啤酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_BRAZIL_NAME" Language="zh_Hans_CN">
+			<Text>卡夏沙甘蔗酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_BYZANTIUM_NAME" Language="zh_Hans_CN">
+			<Text>亚实基伦葡萄酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_CANADA_NAME" Language="zh_Hans_CN">
+			<Text>冰酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_CHINA_NAME" Language="zh_Hans_CN">
+			<Text>黄酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_CREE_NAME" Language="zh_Hans_CN">
+			<Text>根汁茶</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GERMANY_NAME" Language="zh_Hans_CN">
+			<Text>拉格啤酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_EGYPT_NAME" Language="zh_Hans_CN">
+			<Text>甜啤</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ENGLAND_NAME" Language="zh_Hans_CN">
+			<Text>杜松子酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ETHIOPIA_NAME" Language="zh_Hans_CN">
+			<Text>苔麸啤酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_FRANCE_NAME" Language="zh_Hans_CN">
+			<Text>香槟</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GAUL_NAME" Language="zh_Hans_CN">
+			<Text>凯尔特果酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GEORGIA_NAME" Language="zh_Hans_CN">
+			<Text>赫万奇卡拉葡萄酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GRAN_COLOMBIA_NAME" Language="zh_Hans_CN">
+			<Text>茴香烈酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GREECE_NAME" Language="zh_Hans_CN">
+			<Text>松脂酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_HUNGARY_NAME" Language="zh_Hans_CN">
+			<Text>帕林卡</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_INCA_NAME" Language="zh_Hans_CN">
+			<Text>奇恰</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_INDIA_NAME" Language="zh_Hans_CN">
+			<Text>苏摩</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_INDONESIA_NAME" Language="zh_Hans_CN">
+			<Text>巴达维亚酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_JAPAN_NAME" Language="zh_Hans_CN">
+			<Text>清酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_KHMER_NAME" Language="zh_Hans_CN">
+			<Text>蜜糖酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_KONGO_NAME" Language="zh_Hans_CN">
+			<Text>罗托科烈酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_KOREA_NAME" Language="zh_Hans_CN">
+			<Text>朝鲜烧酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MACEDON_NAME" Language="zh_Hans_CN">
+			<Text>马其顿葡萄酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MALI_NAME" Language="zh_Hans_CN">
+			<Text>拉菲亚棕榈酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MAORI_NAME" Language="zh_Hans_CN">
+			<Text>卡瓦卡瓦茶</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MAPUCHE_NAME" Language="zh_Hans_CN">
+			<Text>皮斯科</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MAYA_NAME" Language="zh_Hans_CN">
+			<Text>菠萝啤酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MONGOLIA_NAME" Language="zh_Hans_CN">
+			<Text>马奶酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_NETHERLANDS_NAME" Language="zh_Hans_CN">
+			<Text>荷兰金酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_NORWAY_NAME" Language="zh_Hans_CN">
+			<Text>蜜酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_NUBIA_NAME" Language="zh_Hans_CN">
+			<Text>苏丹椰枣酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_OTTOMAN_NAME" Language="zh_Hans_CN">
+			<Text>拉克酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_PERSIA_NAME" Language="zh_Hans_CN">
+			<Text>波斯甘蔗酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_PHOENICIA_NAME" Language="zh_Hans_CN">
+			<Text>风干葡萄酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_POLAND_NAME" Language="zh_Hans_CN">
+			<Text>生命之水</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_PORTUGAL_NAME" Language="zh_Hans_CN">
+			<Text>波特酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ROME_NAME" Language="zh_Hans_CN">
+			<Text>香料葡萄酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_RUSSIA_NAME" Language="zh_Hans_CN">
+			<Text>伏特加</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SCOTLAND_NAME" Language="zh_Hans_CN">
+			<Text>苏格兰威士忌</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SCYTHIA_NAME" Language="zh_Hans_CN">
+			<Text>豪麻汁</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SPAIN_NAME" Language="zh_Hans_CN">
+			<Text>桑格利亚</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SUMERIA_NAME" Language="zh_Hans_CN">
+			<Text>苏美尔啤酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SWEDEN_NAME" Language="zh_Hans_CN">
+			<Text>宾治</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_VIETNAM_NAME" Language="zh_Hans_CN">
+			<Text>柢酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ZULU_NAME" Language="zh_Hans_CN">
+			<Text>象酒</Text>
+		</Replace>
+		<Replace Tag="LOC_RESOURCE_C_ALCOHOL_GENERAL_NAME" Language="zh_Hans_CN">
+			<Text>美酒</Text>
+		</Replace>
+<!-- Civopedia -->
+		<!-- <Replace Tag="LOC_PEDIA_BUILDINGS_PAGE_BUILDING_C_INLAND_WATERWAY_PORT_CHAPTER_HISTORY_PARA_1" Language="zh_Hans_CN">
+			<Text>粮食是人类生命的基础，也是维系古典帝国的基础。当城市产生，一部分不生产粮食而是做其他工作的人——统治者、祭司、工匠、军人随着国家出现，从城市以外的地方运输粮食来满足这些人的胃口就成为了必然。一个大型古典帝国的首都或者一次大规模军事行动需要的粮食都是难以就地解决的，这种时候，在平静的水面上用浮力承载的大船运输就比在崎岖土路上的马车高效得多。[NEWLINE]罗马一直存在对城市平民派发粮食救济的的传统。在罗马帝国时期，对首都罗马城（以及之后的君士坦丁堡城）男性公民发放的免费粮食补贴“安诺娜的照料”是维持罗马运转的重要行政事务，每年都从帝国的各个粮食产区经由地中海运往罗马或君士坦丁堡外港，其中最重要粮食产区埃及就通过尼罗河水系的船运从埃及各地的农田征收和集中粮食。而粮食从罗马的外港奥斯蒂亚到罗马的粮仓同样通过台伯河。[NEWLINE]中国人也很早就开始使用这片大地上奔腾不息的大河运转粮食。公元前647年，爆发饥荒的晋国向秦国采购粮食，秦国派出大量船只输送粮食。秦始皇为了进一步南征下令开凿灵渠来向南方水运军粮。秦汉以后，中国密集的河流网络和早熟的官僚机构一同促成了大规模粮食河运的产生。司马迁在《史记·河渠书》中提到汉朝早期就多次修建水道来改善自然河流的水运条件，而此后数千年的中国人为了运输粮食还修建了更多水利奇观。</Text>
+		</Replace> -->
+<!-- City State -->		
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_SMALL_INFLUENCE_BONUS_ETHOIPIA" Language="zh_Hans_CN">
+			<Text> [ICON_CAPITAL] 首都和每座河运码头、灌渠和磨坊+1 [ICON_FOOD] 食物。</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_MEDIUM_INFLUENCE_BONUS_ETHOIPIA" Language="zh_Hans_CN">
+			<Text>每座酿造工坊、庄园、漕运总督署和领事馆+2 [ICON_FOOD] 食物。</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_LARGE_INFLUENCE_BONUS_ETHOIPIA" Language="zh_Hans_CN">
+			<Text>每座食品加工厂、温室、化肥厂和外交办+3 [ICON_FOOD] 食物。</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_LARGEST_INFLUENCE_BONUS_ETHOIPIA" Language="zh_Hans_CN">
+			<Text>每座农学院、生态农庄和立体农场+4 [ICON_FOOD] 食物。</Text>
+		</Replace>
+<!-- HD City State -->	
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_SMALL_INFLUENCE_BONUS" Language="zh_Hans_CN">
+			<Text>{LOC_CSE_BONUS_PREFIX}每座*+1 [ICON_Food] 食物</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_MEDIUM_INFLUENCE_BONUS" Language="zh_Hans_CN">
+			<Text>{LOC_CSE_BONUS_PREFIX}每座*+2 [ICON_Food] 食物。</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_LARGE_INFLUENCE_BONUS" Language="zh_Hans_CN">
+			<Text>{LOC_CSE_BONUS_PREFIX}每座*+3 [ICON_Food] 食物。</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_LARGEST_INFLUENCE_BONUS" Language="zh_Hans_CN">
+			<Text>{LOC_CSE_BONUS_PREFIX}每座*+4 [ICON_Food] 食物。</Text>
+		</Replace>
+	</LocalizedText>
+</GameData>
+

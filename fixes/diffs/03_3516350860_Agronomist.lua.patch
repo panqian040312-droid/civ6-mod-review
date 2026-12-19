@@ -1,0 +1,94 @@
+--- a/3516350860/Lua/Agronomist.lua
++++ b/3516350860/Lua/Agronomist.lua
+@@ -1,7 +1,14 @@
+ include "Agronomist_Interface"
+ 
+ --Utils = ExposedMembers.DLHD.Utils;
+-GameEvents = ExposedMembers.GameEvents;
++-- [修复] ExposedMembers.GameEvents 由外部框架提供（注释里的 DLHD/HD 系列）；未安装时它是 nil，
++--        原写法会在下面的 .Add 处报 'attempt to index a nil value' 并中断整个脚本，导致后续伟人能力全部没注册。
++GameEvents = ExposedMembers.GameEvents or {};
++local function addGameEvent(name, fn)
++    if GameEvents[name] ~= nil and GameEvents[name].Add ~= nil then
++        GameEvents[name].Add(fn);
++    end
++end
+ 
+ --王祯推进印刷术进程
+ local WANG_ZHEN_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_WANG_ZHEN'].Index;
+@@ -26,7 +33,7 @@
+     end
+ end
+ 
+-GameEvents.GreatPersonUnitMoveCompleteSwitch.Add(GreatPersonUnitMoveCompletedLocation)
++addGameEvent("GreatPersonUnitMoveCompleteSwitch", GreatPersonUnitMoveCompletedLocation)
+ 
+ --马库斯·加维乌斯·阿皮基乌斯
+ local MARCUS_GAVIUS_APICIUS_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_MARCUS_GAVIUS_APICIUS'].Index;
+@@ -98,7 +105,9 @@
+ 	    
+ 	    ResourceBuilder.SetResourceType(pPlot, resourceId, 1);
+ 	    WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
+-	    ExposedMembers.PlantationResource.ResetPlantationResourcePlot(iX, iY, playerId);
++	    if ExposedMembers.PlantationResource ~= nil then
++	        ExposedMembers.PlantationResource.ResetPlantationResourcePlot(iX, iY, playerId);
++	    end
+     end
+ end
+ 
+@@ -110,7 +119,7 @@
+     pPlayer:GetTreasury():ChangeGoldBalance(GetGold)
+ end
+ 
+-GameEvents.PlantationResourceGetGoldtoReset.Add(PlantationResourceGetGoldtoReset)
++addGameEvent("PlantationResourceGetGoldtoReset", PlantationResourceGetGoldtoReset)
+ 
+ function PlantationResourceResetOwner(PlayerID,params)
+     local pPlayer = Players[PlayerID]
+@@ -128,7 +137,7 @@
+ 	WorldBuilder.CityManager():SetPlotOwner(pPlot, pCity)
+ end
+ 
+-GameEvents.PlantationResourceResetOwner.Add(PlantationResourceResetOwner)
++addGameEvent("PlantationResourceResetOwner", PlantationResourceResetOwner)
+ 
+ -- --陈振龙种资源
+ local CHEN_ZHENLONG_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_CHEN_ZHENLONG'].Index;
+@@ -175,7 +184,9 @@
+ 	    
+ 	    ResourceBuilder.SetResourceType(pPlot, resourceId, 1);
+ 	    WorldBuilder.CityManager():SetPlotOwner( pPlot, false );
+-	    ExposedMembers.PlantationResource.ResetFarmResourcePlot(iX, iY, playerId);
++	    if ExposedMembers.PlantationResource ~= nil then
++	        ExposedMembers.PlantationResource.ResetFarmResourcePlot(iX, iY, playerId);
++	    end
+     end
+ end
+ 
+@@ -187,7 +198,7 @@
+     pPlayer:GetTreasury():ChangeGoldBalance(GetGold)
+ end
+ 
+-GameEvents.FarmResourceGetGoldtoReset.Add(FarmResourceGetGoldtoReset)
++addGameEvent("FarmResourceGetGoldtoReset", FarmResourceGetGoldtoReset)
+ 
+ function FarmResourceResetOwner(PlayerID,params)
+     local pPlayer = Players[PlayerID]
+@@ -205,7 +216,7 @@
+ 	WorldBuilder.CityManager():SetPlotOwner(pPlot, pCity)
+ end
+ 
+-GameEvents.FarmResourceResetOwner.Add(FarmResourceResetOwner)
++addGameEvent("FarmResourceResetOwner", FarmResourceResetOwner)
+ 
+ --伟人提供科技值
+ function GreatPersonProvideScience( unitOwner, amount, X, Y )
+@@ -214,7 +225,7 @@
+     Game.AddWorldViewText(0, "+" .. amount .. " [ICON_SCIENCE]", X, Y);
+ end
+ 
+-GameEvents.GreatPersonProvideScience.Add(GreatPersonProvideScience)
++addGameEvent("GreatPersonProvideScience", GreatPersonProvideScience)
+ 
+ --路易·巴斯德
+ local LOUIS_PASTEUR_INDEX = GameInfo.GreatPersonIndividuals['GREAT_PERSON_INDIVIDUAL_LOUIS_PASTEUR'].Index;

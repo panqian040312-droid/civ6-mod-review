@@ -1,0 +1,76 @@
+# Modding.log excerpts — session 2548A91F9DA4F9B16 (crash at 17:18:49)
+# [A] FrontEnd/FE-config pass: 3429735059 text files 'Error parsing' + FrontEndLoad.sql failure (lines 255-275)
+255: [2375530.886] ModdingUpdateConfigurationDatabase - Loading AncientRivalsScenario_Config.xml
+256: [2375530.886] Creating database save point.
+257: [2375530.886] LocalizedText - Loading FRONTEND_TEXT.xml
+258: [2375530.887] LocalizedText - Loading Localization/MAB_China_Taiwan.xml
+259: [2375530.896] Error parsing E:/SteamLibrary/steamapps/workshop/content/289070/3429735059/Localization/MAB_China_Taiwan.xml
+260: [2375530.896] Warning: LocalizedText - Failed loading XML.
+261: [2375530.896] LocalizedText - Loading Localization/MAB_en_US.xml
+262: [2375530.896] Error parsing E:/SteamLibrary/steamapps/workshop/content/289070/3429735059/Localization/MAB_en_US.xml
+263: [2375530.896] Warning: LocalizedText - Failed loading XML.
+264: [2375530.896] LocalizedText - Loading NEW_ADJACENCY_BONUS_BY_RUIVO_CORE_TEXT.xml
+265: [2375530.897] Error parsing E:/SteamLibrary/steamapps/workshop/content/289070/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_CORE_TEXT.xml
+266: [2375530.897] Warning: LocalizedText - Failed loading XML.
+267: [2375530.897] Successfully released save point.
+268: [2375530.897] ModdingUpdateConfigurationDatabase - Loading FrontEndLoad.sql
+269: [2375530.897] Warning: ModdingUpdateConfigurationDatabase - Error Loading SQL.
+270: [2375530.897] UpdateIcons - Loading MAB_ICONS.xml
+271: [2375530.897] ModdingUpdateConfigurationDatabase - Loading ReligiousCombatScenario_Config.xml
+272: [2375530.897] ModdingUpdateConfigurationDatabase - Loading NapoleonScenario_Config.xml
+273: [2375530.899] ModdingUpdateConfigurationDatabase - Loading Data/Indonesia_KhmerScenario_Config.xml
+274: [2375530.899] UISettingHandler - Loading Indonesia_KhmerScenario.dep
+275: [2375530.899] UpdateColors - Loading Data/Indonesia_KhmerScenario_Colors.xml
+
+# [B] InGame pass: same 3 text files load WITHOUT error (lines 3565-3585)
+3565: [2375574.378] Warning: LocalizedText - Failed loading XML.
+3566: [2375574.378] Successfully released save point.
+3567: [2375574.378] Applying Component - GP (AddGameplayScripts)
+3568: [2375574.380] GameplayScripts - Registering E:/SteamLibrary/steamapps/workshop/content/289070/3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua
+3569: [2375574.380] Applying Component - MODULES (ImportFiles)
+3570: [2375574.380] Applying Component - TEXT (UpdateText)
+3571: [2375574.380] Creating database save point.
+3572: [2375574.380] LocalizedText - Loading Localization/MAB_China_Taiwan.xml
+3573: [2375574.380] LocalizedText - Loading Localization/MAB_en_US.xml
+3574: [2375574.381] LocalizedText - Loading NEW_ADJACENCY_BONUS_BY_RUIVO_CORE_TEXT.xml
+3575: [2375574.382] Successfully released save point.
+3576: [2375574.382] Applying Component - UI (AddUserInterfaces)
+3577: [2375574.382] Applying Component - DistrictDetailPanel (AddUserInterfaces)
+3578: [2375574.383] Applying Component - UI Replacements import (ImportFiles)
+3579: [2375574.383] Applying Component - ICONS (UpdateIcons)
+3580: [2375574.383] UpdateIcons - Loading MAB_ICONS.xml
+3581: [2375574.383] Applying Component - Expansion1_MajorArt (UpdateArt)
+3582: [2375574.383] ModArtLoader - Loading Expansion1.dep
+3583: [2375574.383] Applying Component - Expansion1_PlayerColors (UpdateColors)
+3584: [2375574.383] UpdateColors - Loading Data/Expansion1_PlayerColors.xml
+3585: [2375574.384] Applying Component - Expansion1_MajorContent (UpdateDatabase)
+
+# [C] FrontEndLoad.sql occurrences (3 per session)
+268: [2375530.897] ModdingUpdateConfigurationDatabase - Loading FrontEndLoad.sql
+1276: [2375546.189] ModdingUpdateConfigurationDatabase - Loading FrontEndLoad.sql
+2196: [2375561.759] ModdingUpdateConfigurationDatabase - Loading FrontEndLoad.sql
+
+# [D] Beliefs.sql / BRS / RLL context (lines 4690-4700, 5280-5290)
+4690: [2375576.289] LocalizedText - Loading Text/Portugal_Translations_ConfigText.xml
+4691: [2375576.291] LocalizedText - Loading Text/Portugal_Translations_PackageText.xml
+4692: [2375576.291] LocalizedText - Loading Text/Portugal_Translations_Text.xml
+4693: [2375576.303] Successfully released save point.
+4694: [2375576.303] Applying Component - Portugal_XP1Files (ImportFiles)
+4695: [2375576.303] Applying Component - BRS_UpdateDatabase (UpdateDatabase)
+4696: [2375576.304] UpdateDatabase - Loading BetterReportScreen_Database.sql
+4697: [2375576.304] Applying Component - RMI_Icons (UpdateIcons)
+4698: [2375576.304] UpdateIcons - Loading Icons/FontIconsRMI.xml
+4699: [2375576.304] Applying Component - MTEPLUS_For_Reference_LO10 (UpdateText)
+4700: [2375576.304] Creating database save point.
+...
+5280: [2375576.758] Applying Component - UpdateDatabase (UpdateDatabase)
+5281: [2375576.758] UpdateDatabase - Loading Gameplay/AgriculturalDistrict_Civilopedia.xml
+5282: [2375576.758] UpdateDatabase - Loading Gameplay/Agronomist.sql
+5283: [2375576.768] UpdateDatabase - Loading Gameplay/AlcoholResources.sql
+5284: [2375576.778] UpdateDatabase - Loading Gameplay/Beliefs.sql
+5285: [2375576.782] Warning: UpdateDatabase - Error Loading SQL.
+5286: [2375576.782] UpdateDatabase - Loading Gameplay/GreatPersonPoint.sql
+5287: [2375576.783] UpdateDatabase - Loading Gameplay/PoliciesandProject.sql
+5288: [2375576.784] Applying Component - UpdateIcons (UpdateIcons)
+5289: [2375576.784] UpdateIcons - Loading Icons/Icon_Alcohol.sql
+5290: [2375576.784] UpdateIcons - Loading Icons/Icons.xml

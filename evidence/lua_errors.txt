@@ -1,0 +1,4 @@
+# Unique Runtime Errors in Lua.log (latest session file on disk, 2026-12-19 ~21:28)
+48x  Runtime Error: E:\SteamLibrary\steamapps\workshop\content\289070\3516350860\Lua\Agronomist_Interface.lua:12: attempt to index a nil value
+1x  Runtime Error: E:\SteamLibrary\steamapps\workshop\content\289070\3516350860\Lua\Agronomist.lua:29: attempt to index a nil value
+1x  Error loading file where=, file=E:\SteamLibrary\steamapps\workshop\content\289070\3516350860\Lua\Agronomist.lua

@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Localisation_en -->
+<!-- Author: 26640 -->
+<!-- DateCreated: 12/19/2024 10:08:13 PM -->
+<GameData>
+	<LocalizedText>	
+	<!-- District & Building name -->
+	<Row Tag="LOC_DISTRICT_C_AGRICULTURE_NAME" Language="en_US">
+		<Text>Manor</Text>
+	</Row>
+	<Row Tag="LOC_DISTRICT_C_AGRICULTURE_DESCRIPTION" Language="en_US">
+		<Text>Intensive agricultural facilities in your city. May not built on Snow.</Text>
+	</Row>
+	<Replace Tag="LOC_DIS_C_IKU_NAME" Language="en_US">
+		<Text>Ilku</Text>
+	</Replace>
+	<Replace Tag="LOC_DIS_C_IKU_DESCRIPTION" Language="en_US">
+		<Text>Babylonian unique intensive agricultural facilities. Replaces the Farmstead district and cheaper to build. [NEWLINE][NEWLINE]+1 [ICON_Food] Food adjacency bonus from each type of resources improved by Plantation or Farm. Provides [ICON_Faith] Faith equal to its adjacency bonus if there are at least 3 specialists in adjacent districts; provides [ICON_Science] Science equal to its adjacency bonus if there are at least 6 specialists in adjacent districts.</Text>
+	</Replace>
+	<Row Tag="LOC_BUILDING_C_INLAND_WATERWAY_PORT_NAME" Language="en_US">
+		<Text>Food Wharf</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_INLAND_WATERWAY_PORT_REQ_NAME" Language="en_US">
+		<Text>Manor Adjacent to a River</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_FOOD_MILLS_NAME" Language="en_US">
+		<Text>Food Mills</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_IRRIGATION_DITCH_NAME" Language="en_US">
+		<Text>Irrigation Ditch</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_CAOYUN_NAME" Language="en_US">
+		<Text>Grain Transportation Bureau</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_MANOR_HOUSE_NAME" Language="en_US">
+		<Text>Manor House</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_BREWERY_NAME" Language="en_US">
+		<Text>Brewery</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_FOOD_PROCESSING_FACTORY_NAME" Language="en_US">
+		<Text>Food Factory</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_GREENHOUSE_NAME" Language="en_US">
+		<Text>Greenhouse</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_FERTILIZER_PLANT_NAME" Language="en_US">
+		<Text>Fertilizer Plant</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_AGRICULTURE_ACADEMY_NAME" Language="en_US">
+		<Text>Agronomy Academy</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_ECOLOGICAL_FARM_NAME" Language="en_US">
+		<Text>Ecological Farm</Text>
+	</Row>
+	<Row Tag="LOC_BUILDING_C_VERTICAL_FARM_NAME" Language="en_US">
+		<Text>Vertical Farm</Text>
+	</Row>
+<!-- District Adjacency -->
+		<Replace Tag="LOC_C_AGR_DISTRICT_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent districts.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_RIVER_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent river.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_GOVERMENT_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Government Plaza.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_CANAL_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Canal {1_Num : plural 1?district; other?districts;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_AQUEDUCT_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Aqueduct {1_Num : plural 1?district; other?districts;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_DAM_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Dam {1_Num : plural 1?district; other?districts;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_MBANZA_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Mbanza {1_Num : plural 1?district; other?districts;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_DISTRICT_IKANDA_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Ikanda {1_Num : plural 1?district; other?districts;}.</Text>
+		</Replace>
+
+		<Replace Tag="LOC_C_AGR_CAMP_HALF_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Camp; other?Camps;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PASTURE_HALF_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Pasture; other?Pastures;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_CAMP_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Camp; other?Camps;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PASTURE_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Pasture; other?Pastures;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_FARM_HALF_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Farm; other?Farms;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PLANTATION_HALF_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Plantation; other?Plantations;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_FARM_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Farm; other?Farms;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PLANTATION_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Plantation; other?Plantations;}.</Text>
+		</Replace>
+
+		<Replace Tag="LOC_C_AGR_CHATEAU_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Château; other?Châteaux;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_KAHOKIA_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Cahokian {1_Num : plural 1?Mound; other?Mounds;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_PA_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Pa; other?Pas;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_OUTBACK_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Outback {1_Num : plural 1?Station; other?Stations;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_TERRACE_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Terrace; other?Terraces;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_POLDER_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Polder; other?Polders;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_LAND_POLDER_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Land {1_Num : plural 1?Polder; other?Polders;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_MEKEWAP_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Mekewap; other?Mekewaps;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_STEPWELL_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Stepwell; other?Stepwells;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_HACIENDA_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent {1_Num : plural 1?Hacienda; other?Haciendas;}.</Text>
+		</Replace>
+
+		<Replace Tag="LOC_C_AGR_FLOODPLAINS_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Desert {1_Num : plural 1?Floodplain; other?Floodplains;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_FLOODPLAINSGRASSLAND_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Grassland {1_Num : plural 1?Floodplain; other?Floodplains;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_AGR_FLOODPLAINSPLAINS_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Plains {1_Num : plural 1?Floodplain; other?Floodplains;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_FLOODPLAINS_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Desert {1_Num : plural 1?Floodplain; other?Floodplains;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_FLOODPLAINSGRASSLAND_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Grassland {1_Num : plural 1?Floodplain; other?Floodplains;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_FLOODPLAINSPLAINS_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Plains {1_Num : plural 1?Floodplain; other?Floodplains;}.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_DISTRICT_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent districts.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_RIVER_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent river.</Text>
+		</Replace>
+		<Replace Tag="LOC_C_IKU_DISTRICT_GOVERMENT_FOOD" Language="en_US">
+			<Text>+{1_num} [ICON_FOOD] Food from the adjacent Government Plaza.</Text>
+		</Replace>
+	<!-- Building desc -->
+		<Row Tag="LOC_BUILDING_C_INLAND_WATERWAY_PORT_DESCRIPTION" Language="en_US">
+			<Text>Domestic Trade Routes to this city gain +2 [ICON_FOOD] Food. +1 [ICON_FOOD] Food to each Food Wharf adjacent to the same river. Must be adjacent to on a river.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_INLAND_WATERWAY_PORT_REQ_DESCRIPTION" Language="en_US">
+			<Text>Manor adjacent to a river</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_FOOD_MILLS_DESCRIPTION" Language="en_US">
+			<Text>+2 [ICON_FOOD] Food in a city with a Pasture. Each [ICON_CITIZEN] citizen gain +0.4 [ICON_FOOD] Food after unlocked "Engineering" Technology.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_IRRIGATION_DITCH_DESCRIPTION" Language="en_US">
+			<Text>Each Plantation and Farm on tile with fresh water resource gain +1 [ICON_FOOD] Food in this city.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_CAOYUN_DESCRIPTION" Language="en_US">
+			<Text>Domestic Trade Routes to this city gain +2 [ICON_FOOD] Food and +2 [ICON_PRODUCTION] Production. Canals within 6 tiles +3 [ICON_FOOD] Food and +3 [ICON_PRODUCTION] Production.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_MANOR_HOUSE_DESCRIPTION" Language="en_US">
+			<Text>Each improved Plantation, Farm, Pasture and Camp Luxury resource gain +1 [ICON_CULTURE] Culture in this city.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_MANOR_HOUSE_DESCRIPTION_HD" Language="en_US">
+			<Text>Each improved Plantation, Farm, Pasture and Camp Luxury resource gain +2 [ICON_CULTURE] Culture in this city.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_BREWERY_DESCRIPTION" Language="en_US">
+			<Text>Grant an Alcoholic Luxury unique to every civilizaton. +50% [ICON_FOOD] Food adjacent bonus to this Manor. Bonus [ICON_Gold] Gold equal to the adjacency [ICON_FOOD] Food bonus of its district.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_FOOD_PROCESSING_FACTORY_DESCRIPTION" Language="en_US">
+			<Text>+10% [ICON_FOOD] Food to this city. Bonus [ICON_PRODUCTION] Production equal to the adjacency [ICON_FOOD] Food bonus of its district.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_GREENHOUSE_DESCRIPTION" Language="en_US">
+			<Text>+2 [ICON_FOOD] Food to Tundra and Snow tile in this city. Can build Farms on Tundra tiles. Each Plantation and Farm gain +5 [ICON_Gold] Gold in this city.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_FERTILIZER_PLANT_DESCRIPTION" Language="en_US">
+			<Text>Each Plantation and Farm within 6 tile gain +2 [ICON_FOOD] Food (will not stack).</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_AGRICULTURE_ACADEMY_DESCRIPTION" Language="en_US">
+			<Text>Each Plantation, Farm, Pasture and Camp gain +2 [ICON_SCIENCE] Science in this city. Bonus [ICON_SCIENCE] Science equal to the adjacency [ICON_FOOD] Food bonus of its district.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_ECOLOGICAL_FARM_DESCRIPTION" Language="en_US">
+			<Text>+1 Appeal to Tiles in this city. Each Plantation, Farm, Pasture and Camp on Charming tile gain +1 [ICON_CULTURE] Culture and +2 [ICON_CULTURE] Culture in this city, double on Breathtaking Tile. Bonus [ICON_CULTURE] Culture equal to the adjacency [ICON_FOOD] Food bonus of its district.</Text>
+		</Row>
+		<Row Tag="LOC_BUILDING_C_VERTICAL_FARM_DESCRIPTION" Language="en_US">
+			<Text>+10% [ICON_FOOD] Food to this city. Bonus [ICON_PRODUCTION] Production equal to the adjacency [ICON_FOOD] Food bonus of its district. +20% [ICON_GreatAgriculturalist] Great Agriculturalist Points to your empire.</Text>
+		</Row>
+	<!-- Policies & Projects -->
+		<Replace Tag="LOC_PROJECT_ENHANCE_DISTRICT_C_AGRICULTURE_NAME" Language="en_US">
+			<Text>Exploitation Farmland</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_ENHANCE_DISTRICT_C_AGRICULTURE_DESCRIPTION" Language="en_US">
+			<Text>District-based project which provides [ICON_FOOD] Food every turn and [ICON_GreatAgriculturalist] Great Agriculturalist points once finished.</Text>
+		</Replace>
+		<Replace Tag="LOC_PROJECT_ENHANCE_DISTRICT_C_AGRICULTURE_DESCRIPTION_HD" Language="en_US">
+			<Text>District-based project unlocked by History Philosophy Civic, which provides [ICON_FOOD] Food every turn and [ICON_GreatAgriculturalist] Great Agriculturalist points once finished.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FEUDAL_ECONOMY_NAME" Language="en_US">
+			<Text>Feudal Economy</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FEUDAL_ECONOMY_DESCRIPTION" Language="en_US">
+			<Text>+50% Manor district adjacency bonuses.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_PHYSIOCRACY_NAME" Language="en_US">
+			<Text>Physiocracy</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_PHYSIOCRACY_DESCRIPTION" Language="en_US">
+			<Text>Whilst Manor district adjacent to a Commercial Hub district, +100% both districts adjacency bonuses.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_ENCLOSURE_MOVEMENT_NAME" Language="en_US">
+			<Text>Enclose Movement</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_ENCLOSURE_MOVEMENT_DESCRIPTION" Language="en_US">
+			<Text>Receive 100 [ICON_GOLD] Gold per Appeal of tile when replacing a Farm with a Neighborhood district.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_LAND_REFORM_NAME" Language="en_US">
+			<Text>Land Reform</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_LAND_REFORM_DESCRIPTION" Language="en_US">
+			<Text>Whilst Manor district adjacent to a Commercial Hub district, +100% both districts adjacency bonuses; Receive 100 [ICON_GOLD] Gold per Appeal of tile when replacing a Farm with a Neighborhood district.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_CROP_INTRODUCTION_NAME" Language="en_US">
+			<Text>Crop Introduction</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_CROP_INTRODUCTION_DESCRIPTION" Language="en_US">
+			<Text>+5 [ICON_FOOD] Food and +8 [ICON_GOLD] Gold to Manors not on your original Capital Capital's continent.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_HYBRIDBREEDING_NAME" Language="en_US">
+			<Text>Hybridbreeding</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_HYBRIDBREEDING_DESCRIPTION" Language="en_US">
+			<Text>+8 [ICON_FOOD] Food, +8 [ICON_SCIENCE] Science and +10 [ICON_GOLD] Gold to Manors not on your original Capital Capital's continent.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_SILICON_VALLEY_NAME" Language="en_US">
+			<Text>Silicon Valley</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_SILICON_VALLEY_DESCRIPTION" Language="en_US">
+			<Text>Receive 50 [ICON_SCIENCE] Science per Appeal of tile when replacing a Farm with a Neighborhood district.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FILM_STUDIO_NAME" Language="en_US">
+			<Text>Film Studio</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FILM_STUDIO_DESCRIPTION" Language="en_US">
+			<Text>Receive 50 [ICON_CULTURE] Culture per Appeal of tile when replacing a Farm with a Neighborhood district.</Text>
+		</Replace>
+
+		<Replace Tag="LOC_POLICY_FEUDAL_ECONOMY_DESCRIPTION_HD" Language="en_US">
+			<Text>+100% Manor district adjacency bonuses.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FEUDAL_ENCLOSURE_MOVEMENT_DESCRIPTION_HD" Language="en_US">
+			<Text>Receive 400 [ICON_GOLD] Gold per Appeal of tile when replacing a Farm with a Neighborhood district.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FEUDAL_SILICON_VALLEY_HD" Language="en_US">
+			<Text>Receive 200 [ICON_SCIENCE] Science per Appeal of tile when replacing a Farm with a Neighborhood district.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_FILM_STUDIO_DESCRIPTION_HD" Language="en_US">
+			<Text>Receive 200 [ICON_CULTURE] Culture per Appeal of tile when replacing a Farm with a Neighborhood district.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_AGRICULTURAL_REFORM_NAME" Language="en_US">
+			<Text>Agricultural Reform</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_AGRICULTURAL_REFORM_DESCRIPTION" Language="en_US">
+			<Text>+100% Manor district adjacency bonuses.</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_AGRICULTURAL_COOPERATIVE_NAME" Language="en_US">
+			<Text>Agricultural Cooperative</Text>
+		</Replace>
+		<Replace Tag="LOC_POLICY_AGRICULTURAL_COOPERATIVE_DESCRIPTION" Language="en_US">
+			<Text> +100% Manor district adjacency bonuses; +50% [ICON_PRODUCTION] Production towards Industry Zone and its buildings in cities with Manor.</Text>
+		</Replace>
+
+<!-- Wonders -->
+	<Replace Tag="LOC_BUILDING_HANGING_GARDENS_DESCRIPTION" Language="en_US">
+			<Text>+1 District slot and +1 [ICON_Amenity] Amenity to cities with a Manor. Must be built adjacent to a River.</Text>
+	</Replace>
+	<Replace Tag="LOC_BUILDING_MACHU_PICCHU_DESCRIPTION" Language="en_US">
+			<Text>Mountain tiles provide a standard adjacency bonus to Manor, Commercial Hub, Theater Square and Industrial Zone districts in all cities.[NEWLINE][NEWLINE]It must be built on Mountains that does not contain a Volcano.</Text>
+	</Replace>
+	<Replace Tag="LOC_BUILDING_HANGING_GARDENS_DESCRIPTION_HD" Language="en_US">
+			<Text>+1 District slot and +10% [ICON_FOOD] Food to cities with a Manor. Must be built adjacent to a River.</Text>
+	</Replace>
+	<Replace Tag="LOC_BUILDING_MACHU_PICCHU_DESCRIPTION_HD" Language="en_US">
+			<Text>Mountain tiles provide a standard adjacency bonus to Manor, Commercial Hub, Theater Square and Industrial Zone districts in all cities. +2 [ICON_FOOD] to every District (non-Wonder) that adjacent to a Mountain tile.[NEWLINE][NEWLINE]It must be built on Mountains that does not contain a Volcano.</Text>
+	</Replace>
+
+		<!-- ALCOHOL_CIVILIZATION -->
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_AMERICA_NAME" Language="en_US">
+			<Text>Bourbon Whiskey</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ARABIA_NAME" Language="en_US">
+			<Text>Araq</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_AUSTRALIA_NAME" Language="en_US">
+			<Text>Way a linah</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_AZTEC_NAME" Language="en_US">
+			<Text>Pulque</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_BABYLON_STK_NAME" Language="en_US">
+			<Text>Šikaru</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_BRAZIL_NAME" Language="en_US">
+			<Text>Cachaça</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_BYZANTIUM_NAME" Language="en_US">
+			<Text>Ashkelon Wine</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_CANADA_NAME" Language="en_US">
+			<Text>Icewine</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_CHINA_NAME" Language="en_US">
+			<Text>Huangjiu</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_CREE_NAME" Language="en_US">
+			<Text>Root Tea</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GERMANY_NAME" Language="en_US">
+			<Text>Lager</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_EGYPT_NAME" Language="en_US">
+			<Text>Heqet</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ENGLAND_NAME" Language="en_US">
+			<Text>Gin</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ETHIOPIA_NAME" Language="en_US">
+			<Text>Tella</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_FRANCE_NAME" Language="en_US">
+			<Text>Champagne</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GAUL_NAME" Language="en_US">
+			<Text>Gwin</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GEORGIA_NAME" Language="en_US">
+			<Text>Khvanchkara</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GRAN_COLOMBIA_NAME" Language="en_US">
+			<Text>Aguardiente</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_GREECE_NAME" Language="en_US">
+			<Text>Retsina</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_HUNGARY_NAME" Language="en_US">
+			<Text>Pálinka</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_INCA_NAME" Language="en_US">
+			<Text>Chicha</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_INDIA_NAME" Language="en_US">
+			<Text>Soma</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_INDONESIA_NAME" Language="en_US">
+			<Text>Batavia Arrack</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_JAPAN_NAME" Language="en_US">
+			<Text>Sake</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_KHMER_NAME" Language="en_US">
+			<Text>Khmer Mead</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_KONGO_NAME" Language="en_US">
+			<Text>Lotoko</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_KOREA_NAME" Language="en_US">
+			<Text>Soju</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MACEDON_NAME" Language="en_US">
+			<Text>Oions</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MALI_NAME" Language="en_US">
+			<Text>Ogogoro</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MAORI_NAME" Language="en_US">
+			<Text>Kawakawa Tea</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MAPUCHE_NAME" Language="en_US">
+			<Text>Pisco</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MAYA_NAME" Language="en_US">
+			<Text>Tepache</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_MONGOLIA_NAME" Language="en_US">
+			<Text>Kumis</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_NETHERLANDS_NAME" Language="en_US">
+			<Text>Jenever</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_NORWAY_NAME" Language="en_US">
+			<Text>Mjöðr</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_NUBIA_NAME" Language="en_US">
+			<Text>Araqi</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_OTTOMAN_NAME" Language="en_US">
+			<Text>Rakı</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_PERSIA_NAME" Language="en_US">
+			<Text>Ab-e Nabaat</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_PHOENICIA_NAME" Language="en_US">
+			<Text>Passum</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_POLAND_NAME" Language="en_US">
+			<Text>Spirytus</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_PORTUGAL_NAME" Language="en_US">
+			<Text>Port Wine</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ROME_NAME" Language="en_US">
+			<Text>Conditum</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_RUSSIA_NAME" Language="en_US">
+			<Text>Vodka</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SCOTLAND_NAME" Language="en_US">
+			<Text>Whiskey</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SCYTHIA_NAME" Language="en_US">
+			<Text>Hauma</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SPAIN_NAME" Language="en_US">
+			<Text>Sangria</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SUMERIA_NAME" Language="en_US">
+			<Text>Kaš</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_SWEDEN_NAME" Language="en_US">
+			<Text>Punsch</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_VIETNAM_NAME" Language="en_US">
+			<Text>Rượu đế</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_CIVILIZATION_ZULU_NAME" Language="en_US">
+			<Text>Amarula</Text>
+		</Row>
+		<Row Tag="LOC_RESOURCE_C_ALCOHOL_GENERAL_NAME" Language="en_US">
+			<Text>Liquor</Text>
+		</Row>
+<!-- City State -->		
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_SMALL_INFLUENCE_BONUS_ETHOIPIA" Language="en_US">
+			<Text>+1 [ICON_FOOD] Food to [ICON_CAPITAL] Capital and each Food Wharf, Food Mills and Irrigation Ditch.</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_MEDIUM_INFLUENCE_BONUS_ETHOIPIA" Language="en_US">
+			<Text>+2 [ICON_FOOD] Food to each Grain Transportation Bureau, Manor House and Brewery. </Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_LARGE_INFLUENCE_BONUS_ETHOIPIA" Language="en_US">
+			<Text>+3 [ICON_FOOD] Food to each Food Factory, Greenhouse and Fertilizer Plant.</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_LARGEST_INFLUENCE_BONUS_ETHOIPIA" Language="en_US">
+			<Text>+4 [ICON_FOOD] Food to each Agronomy Academy, Ecological Farm and Vertical Farm.</Text>
+		</Replace>
+<!-- HD City State -->		
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_SMALL_INFLUENCE_BONUS" Language="en_US">
+			<Text>{LOC_CSE_BONUS_PREFIX} every * +1 [ICON_Food] Food</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_MEDIUM_INFLUENCE_BONUS" Language="en_US">
+			<Text>{LOC_CSE_BONUS_PREFIX} every * +2 [ICON_Food] Foods</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_LARGE_INFLUENCE_BONUS" Language="en_US">
+			<Text>{LOC_CSE_BONUS_PREFIX} every * +3 [ICON_Food] Foods</Text>
+		</Replace>
+		<Replace Tag="LOC_CSE_AGRICULTURAL_TRAIT_LARGEST_INFLUENCE_BONUS" Language="en_US">
+			<Text>{LOC_CSE_BONUS_PREFIX} every * +4 [ICON_Food] Foods</Text>
+		</Replace>
+	</LocalizedText>
+</GameData>
+	
+	

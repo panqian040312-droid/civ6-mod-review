@@ -1,0 +1,61 @@
+--- a/3516350860/Lua/Agronomist_Interface.lua
++++ b/3516350860/Lua/Agronomist_Interface.lua
+@@ -1,6 +1,12 @@
+ include "Agronomist"
+ 
+-GameEvents = ExposedMembers.GameEvents;
++-- [修复] 外部事件桥缺失时退化为空表，不让每次单位移动都抛 Runtime Error
++GameEvents = ExposedMembers.GameEvents or {};
++local function callGameEvent(name, ...)
++    if GameEvents[name] ~= nil and GameEvents[name].Call ~= nil then
++        GameEvents[name].Call(...);
++    end
++end
+ 
+ 
+ --记录伟人移动后位置
+@@ -9,7 +15,7 @@
+     local pUnit = pPlayer:GetUnits():FindID(unitId);
+     if pUnit:GetGreatPerson():IsGreatPerson() then 
+         local greatPersonIndividualId = pUnit:GetGreatPerson():GetIndividual();
+-        GameEvents.GreatPersonUnitMoveCompleteSwitch.Call( playerId, greatPersonIndividualId, x, y )
++        callGameEvent("GreatPersonUnitMoveCompleteSwitch", playerId, greatPersonIndividualId, x, y )
+     end
+ end
+ 
+@@ -87,7 +93,7 @@
+         local foodSurplus = pCityGrowth:GetFoodSurplus();
+         local Food = foodSurplus * pCityGrowth:GetOverallGrowthModifier();
+         local amount = Food * GlobalParameters.C_GREGOR_MENDEL_MULTIPLIER;
+-        GameEvents.GreatPersonProvideScience.Call( unitOwner, amount, X, Y )
++        callGameEvent("GreatPersonProvideScience", unitOwner, amount, X, Y )
+     end
+ end
+ 
+@@ -121,7 +127,7 @@
+         end 
+ 
+         amount = amount * GlobalParameters.C_MARIA_OROSA_MULTIPLIER;
+-        GameEvents.GreatPersonProvideScience.Call( unitOwner, amount, X, Y )
++        callGameEvent("GreatPersonProvideScience", unitOwner, amount, X, Y )
+     end
+ end
+ 
+@@ -155,7 +161,7 @@
+         end 
+ 
+         amount = amount * GlobalParameters.C_ARTTURI_LLMARI_VIRTANEN;
+-        GameEvents.GreatPersonProvideScience.Call( unitOwner, amount, X, Y )
++        callGameEvent("GreatPersonProvideScience", unitOwner, amount, X, Y )
+     end
+ end
+ 
+@@ -189,7 +195,7 @@
+         end 
+ 
+         amount = amount * GlobalParameters.C_ZHONG_LIN;
+-        GameEvents.GreatPersonProvideScience.Call( unitOwner, amount, X, Y )
++        callGameEvent("GreatPersonProvideScience", unitOwner, amount, X, Y )
+     end
+ end
+ 

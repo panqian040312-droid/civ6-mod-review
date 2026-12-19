@@ -1,0 +1,77 @@
+# Civ6 Mod Review — 文明6 崩溃排查：Mod 审查、日志证据与修复尝试
+
+> 非官方排查资料，供外部代码审查（ChatGPT 等）使用。仓库中的 Mod 源码版权归原作者所有（见文末 Credits）；本仓库只包含文本源码、补丁与日志证据，**不包含**数百 MB 的二进制美术资源（`.blp` / `.dds` / `Platforms/` 等）。
+
+- 游戏：Sid Meier's Civilization VI（Steam，1.0.12.74 / 1331792，Win64）
+- 日期：2026-12-19
+- 现象：12-17 起 **3 天内崩溃 32 次**（DX12 与 DX11 均崩，单人与联机均崩，见 `evidence/crash_dumps.csv`），多为 `EXCEPTION_ACCESS_VIOLATION`，另有 ntdll 堆损坏（0xc0000374）与一次 AMD 着色器编译 DLL（`amdxc64.dll`）崩溃
+- 背景：2026-12-16 21:46 一次性订阅了 14 个 Steam 创意工坊 Mod；约 4 小时后（12-17 02:01）出现第一次崩溃。当天 15:02 又新订阅了 `3856548311 Civ6 Performance`，随后崩溃明显变密
+
+## 1. 排查结论速览
+
+| Workshop ID | Mod | 日志原文报错 | 结论 | 本仓库处理 |
+|---|---|---|---|---|
+| `3429735059` | [Future is Now] Modular Adjacency Bonuses · Core | `[Configuration] ERROR: no such table: GlobalParameters` ×3/启动；`ModdingUpdateConfigurationDatabase - Error Loading SQL`；3 个文本文件 `Error parsing` + 88 条 `UNIQUE constraint failed` | **真问题 1 处**：`FrontEndLoad.sql` 在前端 Configuration 库写入 `GlobalParameters`（该库无此表）。文本 UNIQUE 是重复加载产生的噪音 | 修复 1 文件（其余未动，见 §3） |
+| `3516350860` | Manor District and Great Agriculturalist（农庄区域与大农业家） | `[Gameplay] ERROR: no such table: BeliefsSortIndex`；`Agronomist.lua:29 attempt to index a nil value`（整段脚本中断）；`Agronomist_Interface.lua:12` 每次单位移动刷 Runtime Error | **真问题 3 处**：① SQL 写入不存在的表；② 依赖未安装的外部 `ExposedMembers.GameEvents` 事件桥，脚本在第 29 行中断，后续 6 个伟人能力全未注册；③ UI 侧事件桥缺失时无保护。另外 modinfo 声明 `SupportsMultiplayer=0` | 修复 3 文件 |
+| `1312585482` | Better Report Screen (UI) | 无自身报错 | **干净**。`no such table: GlobalParameters` 实际来自 `3429735059` 的 `FrontEndLoad.sql`（同时间戳、同 Mod 加载段），不是它的 SQL；它自己的两个 SQL 在 Gameplay 库执行成功 | 不改，仅收作对照 |
+
+原始报错证据见 `evidence/`：
+- `database_errors.txt`：`Database.log` 中全部去重错误（3 类）
+- `lua_errors.txt`：`Lua.log` 中去重 Runtime Error（3 类）
+- `modding_log_excerpt.txt`：关键上下文（含"同一批文本在 InGame pass 加载成功、在 FE pass 报 UNIQUE"的对照）
+- `crash_dumps.csv` / `system.md` / `installed_workshop_mods.md`
+
+## 2. 修复内容（4 个文件，均只改「修复版」）
+
+| # | 文件 | 改动 | 补丁 |
+|---|---|---|---|
+| 1 | `3429735059/FrontEndLoad.sql` | 保留 `Parameters` 插入；注释掉 `INSERT ... INTO GlobalParameters ('RUIVO_MODULAR_ADJACENCY_BONUS_ABLED','1')`。该参数已在 `MAB_CORE_TABLE_INFO.sql:17-18`（InGame、LoadOrder -1、Gameplay 库）写入，不丢功能 | `fixes/diffs/01_…patch` |
+| 2 | `3516350860/Gameplay/Beliefs.sql` | 注释掉 `insert or replace into BeliefsSortIndex (BeliefType, SortIndex) values ('BELIEF_C_MONASTERY_ECONOMY', 116);`。本机游戏本体 + DLC Schema 里只有 `Beliefs` / `BeliefClasses` / `BeliefModifiers`，**无 `BeliefsSortIndex`** | `fixes/diffs/02_…patch` |
+| 3 | `3516350860/Lua/Agronomist.lua` | `GameEvents = ExposedMembers.GameEvents or {}`；新增 `addGameEvent(name, fn)`（事件桥存在才 `.Add`），6 处 `.Add` 改走包装；2 处 `ExposedMembers.PlantationResource.Reset…Plot(...)` 加 `~= nil` 保护 | `fixes/diffs/03_…patch` |
+| 4 | `3516350860/Lua/Agronomist_Interface.lua` | `GameEvents = ExposedMembers.GameEvents or {}`；新增 `callGameEvent(name, ...)`（存在才 `.Call`），5 处 `.Call` 改走包装 | `fixes/diffs/04_…patch` |
+
+修复后的副作用：`3516350860` 的脚本不再中断、不依赖事件桥的能力恢复正常注册；但依赖 `ExposedMembers.GameEvents` 的 4 类效果（种植园/农场资源退款与归属重置、伟人移动坐标记录、大农业家给科技）在未安装提供该事件桥的前置时会被静默跳过。若日后安装提供者（modinfo 中 `ActionCriteria HD` 指向未安装的 `521b8777-0977-4859-a5ee-3e411a732e5c`；注释里提到 `ExposedMembers.DLHD.Utils`），`GameEvents` 非空则自动恢复原逻辑。
+
+## 3. 尚未改动 / 存疑的点（想请审查者重点看）
+
+1. **3429735059 的文本重复加载**：同一批 3 个文本文件同时挂在 `FrontEndActions/UpdateText` 和 `InGameActions/UpdateText`（`FRONTEND_TEXT.xml` 还同时挂在顶层 `<LocalizedText>`）。FE pass 里 `Error parsing` + 首个 row 即 `UNIQUE constraint failed`，但同一会话 InGame pass（`[2375574.380]`）加载同样 3 个文件**无报错成功**。去重方可消音，但不确定会不会让前端或局内某一侧丢文本，**暂未改动**，请评估：是删除 FE 列表里的 3 个文件更安全，还是删除 IG 列表里的、或改用 `<LocalizedText>` 顶层？
+2. **崩溃根因**：32 次运行期崩溃的调用栈第三层每次不同，更像内存/数据被写坏后的随机崩溃，而不是某一处固定崩溃点。目前的证据链只到"时间上与订阅 Mod 相关 + 日志里有真实 Mod 缺陷"，**无法证明**这两条 SQL / Lua 修复能根治闪退。请帮忙从 Mod 组合冲突（尤其 MAB Core、AgriculturalDistrict、`2649883604` 大合集、`3528057493` Summer Palace、`3836554760` Bupiao）或系统层（RTX 5070 Ti + 9800X3D 核显 AMD 驱动并存、EXPO 6000）的角度评估可能原因。
+3. **`BeliefsSortIndex` 表**：本机全盘搜不到该表，判断它属于 HD（和而不同）等大改体系；单独注释掉是否是最小正确修复？是否应在 HD 环境下恢复？
+4. **Lua 空表回退**是否可接受（吞掉事件桥缺失、脚本继续执行），还是应显式报错/声明前置依赖？
+5. `3516350860` 的 `SupportsMultiplayer=0`：是否意味着联机下绝对不应启用它？（用户的崩溃在单人与联机中均出现过。）
+
+## 4. 仓库结构
+
+```
+README.md
+REPORT_zh.md                  # 完整中文审查与修复报告（含部署/回滚/验证步骤）
+evidence/
+  crash_dumps.csv             # 32 份崩溃转储 header 摘要（时间/exe/异常）
+  system.md                   # 机器、驱动、防火墙、事件日志、调用栈形态
+  database_errors.txt         # Database.log 去重报错 + 上下文
+  lua_errors.txt              # Lua.log 去重 Runtime Error
+  modding_log_excerpt.txt     # Modding.log 关键片段（FE vs InGame 文本加载对照等）
+  installed_workshop_mods.md  # 工坊 Mod 清单（当前 11；此前 15，含被移除的 4 个）
+fixes/
+  original/<mod_id>/<relpath> # 修改前的 4 个文件
+  fixed/<mod_id>/<relpath>    # 修改后的 4 个文件
+  diffs/*.patch               # 4 个 unified diff
+mods_src/                     # 三个 Mod 的文本源码（lua/sql/xml/modinfo/md/…，不含二进制资产与 .git）
+  3429735059/
+  3516350860/
+  1312585482/
+```
+
+> `mods_src/` 是从用户 `Mods` 复制件的工坊原样版本（`3429735059` 的 `.git` 历史显示其工作区曾包含作者未提交改动，例如 zh_Hant_HK 文本里新增了"区域详情左弹窗"词条；文本编码本身是正确的 UTF-8，并非乱码）。
+
+## 5. 运行环境
+
+见 `evidence/system.md`。要点：Win11 26300，9800X3D，2×16G DDR5-6000 EXPO，RTX 5070 Ti（驱动 32.0.16.2147）+ AMD 核显驱动（32.0.21042.62，`amdxc64.dll` 崩溃来源）并存，Windows 防火墙三档全关，火绒运行中，无 WHEA / 无蓝屏 / 无 NVIDIA 掉驱动。
+
+## 6. Credits / Licensing
+
+- `3429735059` Modular Adjacency Bonuses — by MALIANG_RUIVO (authors: Maliang_Ruivo 等)
+- `3516350860` Manor District and Great Agriculturalist — by C, Phantagonist, IthildinX, Leugi, Wei, Ophidy；仓库内保留其 `LICENSE`（MIT，Copyright (c) 2025 C）
+- `1312585482` Better Report Screen — by Infixo
+
+以上 Mod 均来自 Steam 创意工坊公开页面，本仓库仅归档其文本源码用于排错与审查；若原作者要求可随时删除。本仓库中的分析文字、补丁与日志证据可自由使用。

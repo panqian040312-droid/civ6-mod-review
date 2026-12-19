@@ -1,0 +1,109 @@
+-- GreatPersonPoint
+-- Author: 26640
+-- DateCreated: 11/21/2024 5:37:03 PM
+--------------------------------------------------------------
+INSERT INTO Building_GreatPersonPoints
+		(BuildingType,					            GreatPersonClassType,	            PointsPerTurn)
+VALUES	('BUILDING_C_INLAND_WATERWAY_PORT',			'GREAT_PERSON_CLASS_AGRONOMIST',    1), 
+		('BUILDING_C_FOOD_MILLS',					'GREAT_PERSON_CLASS_AGRONOMIST',    1), 
+		('BUILDING_C_IRRIGATION_DITCH',				'GREAT_PERSON_CLASS_AGRONOMIST',    1), 
+		('BUILDING_C_CAOYUN',						'GREAT_PERSON_CLASS_AGRONOMIST',    1), 
+		('BUILDING_C_MANOR_HOUSE',					'GREAT_PERSON_CLASS_AGRONOMIST',    1), 
+		('BUILDING_C_BREWERY',						'GREAT_PERSON_CLASS_AGRONOMIST',    1), 
+		('BUILDING_C_FOOD_PROCESSING_FACTORY',		'GREAT_PERSON_CLASS_AGRONOMIST',    1), 
+		('BUILDING_C_GREENHOUSE',					'GREAT_PERSON_CLASS_AGRONOMIST',    1), 
+		('BUILDING_C_FERTILIZER_PLANT',				'GREAT_PERSON_CLASS_AGRONOMIST',    1),
+		('BUILDING_C_AGRICULTURE_ACADEMY',			'GREAT_PERSON_CLASS_AGRONOMIST',    1),
+		('BUILDING_C_ECOLOGICAL_FARM',				'GREAT_PERSON_CLASS_AGRONOMIST',    1),
+		('BUILDING_C_VERTICAL_FARM',				'GREAT_PERSON_CLASS_AGRONOMIST',    1),
+		('BUILDING_HANGING_GARDENS',				'GREAT_PERSON_CLASS_AGRONOMIST',    2),
+		('BUILDING_GREAT_LIBRARY',					'GREAT_PERSON_CLASS_AGRONOMIST',    2),
+		('BUILDING_HUEY_TEOCALLI',					'GREAT_PERSON_CLASS_AGRONOMIST',    2),
+		('BUILDING_ANGKOR_WAT',						'GREAT_PERSON_CLASS_AGRONOMIST',    2),
+		('BUILDING_GREAT_BATH',						'GREAT_PERSON_CLASS_AGRONOMIST',    2),
+		('BUILDING_MACHU_PICCHU',					'GREAT_PERSON_CLASS_AGRONOMIST',    3),
+		('BUILDING_CHICHEN_ITZA',					'GREAT_PERSON_CLASS_AGRONOMIST',    3),
+		('BUILDING_ETEMENANKI',						'GREAT_PERSON_CLASS_AGRONOMIST',    2),
+		('BUILDING_TEMPLE_ARTEMIS',					'GREAT_PERSON_CLASS_AGRONOMIST',    2); 
+
+INSERT INTO Building_YieldChangesBonusWithPower
+		(BuildingType,							YieldType,						YieldChange)
+VALUES	('BUILDING_C_FERTILIZER_PLANT',			'YIELD_FOOD',					4),
+		('BUILDING_C_AGRICULTURE_ACADEMY',		'YIELD_FOOD',					3),
+		('BUILDING_C_AGRICULTURE_ACADEMY',		'YIELD_SCIENCE',				3),
+		('BUILDING_C_ECOLOGICAL_FARM',			'YIELD_FOOD',					3),
+		('BUILDING_C_ECOLOGICAL_FARM',			'YIELD_CULTURE',				3),
+		('BUILDING_C_VERTICAL_FARM',			'YIELD_FOOD',					6);
+
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_LOULAN'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(2)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_LOULAN');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_JD_ATACAMA_GIANT'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(2)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_JD_ATACAMA_GIANT');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_TEMPLE_OF_HEAVEN'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(4)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_TEMPLE_OF_HEAVEN');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_SUK_WAT_ARUN'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(2)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_SUK_WAT_ARUN');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_PHANTA_DENGFENG_OBSERVATORY'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(3)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_PHANTA_DENGFENG_OBSERVATORY');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_BIOSPHERE'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(8)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_BIOSPHERE');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_ABU_SIMBEL'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(2)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_ABU_SIMBEL');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('P0K_BUILDING_TEMPLE_POSEIDON'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(2)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'P0K_BUILDING_TEMPLE_POSEIDON');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_C_TAOSI_OBSERVATORY'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(2)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_C_TAOSI_OBSERVATORY');
+INSERT OR REPLACE INTO Building_GreatPersonPoints
+			(BuildingType,                GreatPersonClassType,					PointsPerTurn)
+SELECT   	('BUILDING_C_LIANGZHU_CITY'),   	 	('GREAT_PERSON_CLASS_AGRONOMIST'),		(2)		
+WHERE   EXISTS (SELECT * FROM Buildings WHERE BuildingType = 'BUILDING_C_LIANGZHU_CITY');
+
+INSERT INTO BuildingModifiers
+		(BuildingType,							ModifierId)
+VALUES  ('BUILDING_ORACLE',						'ORACLE_GREATAGRICULTURALISTPOINTS');
+
+INSERT INTO Modifiers
+		(ModifierId,							ModifierType,														SubjectRequirementSetId)
+VALUES  ('ORACLE_GREATAGRICULTURALISTPOINTS',	'MODIFIER_SINGLE_CITY_DISTRICTS_ADJUST_GREAT_PERSON_POINTS',		'REQSET_C_DISTRICT_IS_AGRICULTURAL_DISTRICT');
+
+INSERT INTO ModifierArguments
+		(ModifierId,							Name,																Value)
+VALUES  ('ORACLE_GREATAGRICULTURALISTPOINTS',	'GreatPersonClassType',												'GREAT_PERSON_CLASS_AGRONOMIST'),
+		('ORACLE_GREATAGRICULTURALISTPOINTS',	'Amount',															2);
+
+INSERT INTO District_GreatPersonPoints 
+		(DistrictType,				GreatPersonClassType,				PointsPerTurn)
+VALUES 	('DISTRICT_C_AGRICULTURE',	'GREAT_PERSON_CLASS_AGRONOMIST',			1),
+		('DISTRICT_AQUEDUCT',		'GREAT_PERSON_CLASS_AGRONOMIST',			1),
+		('DISTRICT_DAM',			'GREAT_PERSON_CLASS_AGRONOMIST',			2),
+		('DISTRICT_CANAL',			'GREAT_PERSON_CLASS_AGRONOMIST',			3);		
+
+INSERT INTO District_GreatPersonPoints 
+		(DistrictType,				GreatPersonClassType,				PointsPerTurn)
+SELECT 	CivUniqueDistrictType,				'GREAT_PERSON_CLASS_AGRONOMIST',	1
+FROM 	DistrictReplaces
+WHERE 	ReplacesDistrictType IN ('DISTRICT_C_AGRICULTURE', 'DISTRICT_AQUEDUCT')
+UNION SELECT 	CivUniqueDistrictType,				'GREAT_PERSON_CLASS_AGRONOMIST',	2
+FROM 	DistrictReplaces
+WHERE 	ReplacesDistrictType IN ('DISTRICT_DAM')
+UNION SELECT 	CivUniqueDistrictType,				'GREAT_PERSON_CLASS_AGRONOMIST',	3
+FROM 	DistrictReplaces
+WHERE 	ReplacesDistrictType IN ('DISTRICT_CANAL');

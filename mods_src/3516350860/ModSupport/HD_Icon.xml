@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameData>
+    <IconDefinitions>
+		<Replace Name="ICON_POLICY_CROP_INTRODUCTION" Atlas="ICON_ATLAS_POLICIES" Index="0"/>
+		<Replace Name="ICON_POLICY_HYBRIDBREEDING" Atlas="ICON_ATLAS_POLICIES" Index="2"/>
+		<Replace Name="ICON_POLICY_SILICON_VALLEY" Atlas="ICON_ATLAS_POLICIES" Index="2"/>
+		<Replace Name="ICON_POLICY_FILM_STUDIO" Atlas="ICON_ATLAS_POLICIES" Index="2"/>
+	</IconDefinitions>
+</GameData>

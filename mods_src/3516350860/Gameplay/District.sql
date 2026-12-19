@@ -1,0 +1,363 @@
+-- District
+-- Author: 26640
+-- DateCreated: 10/4/2024 2:06:08 PM
+--------------------------------------------------------------
+--基础定义
+INSERT INTO Types
+		(Type,						Kind)
+VALUES	('DISTRICT_C_AGRICULTURE',	'KIND_DISTRICT');
+
+INSERT INTO Districts
+	    (DistrictType, Name, PrereqTech, Coast, Description, Cost, RequiresPlacement, RequiresPopulation, NoAdjacentCity, CityCenter, Aqueduct, InternalOnly, ZOC, FreeEmbark, HitPoints, CaptureRemovesBuildings, CaptureRemovesCityDefenses, PlunderType, PlunderAmount, TradeEmbark, MilitaryDomain, CostProgressionModel, CostProgressionParam1, Appeal, Housing, Entertainment, OnePerCity, AllowsHolyCity, Maintenance, AirSlots, CitizenSlots, TravelTime, CityStrengthModifier, AdjacentToLand, CanAttack, AdvisorType, CaptureRemovesDistrict, MaxPerPlayer)
+VALUES	(
+			'DISTRICT_C_AGRICULTURE', 
+			'LOC_DISTRICT_C_AGRICULTURE_NAME', 
+			'TECH_IRRIGATION', 
+			0, 
+			'LOC_DISTRICT_C_AGRICULTURE_DESCRIPTION',
+			54, 
+			1, 
+			1, 
+			0, 
+			0, 
+			0, 
+			0, 
+			0, 
+			0, 
+			0, 
+			0, 
+			0, 
+			'PLUNDER_HEAL', 
+			50, 
+			0, 
+			'NO_DOMAIN', 
+			'COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH', 
+			40, 
+			0, 
+			0, 
+			0, 
+			1, 
+			0, 
+			1, 
+			0, 
+			0, 
+			-1,
+			2, 
+			0, 
+			0, 
+			'ADVISOR_GENERIC', 
+			0, 
+			-1
+		);
+
+INSERT INTO District_CitizenYieldChanges 
+		(DistrictType,				YieldType,				YieldChange)
+VALUES 	('DISTRICT_C_AGRICULTURE',	'YIELD_FOOD',			2);
+
+INSERT INTO District_TradeRouteYields 
+		(DistrictType,				YieldType,				YieldChangeAsDomesticDestination, YieldChangeAsInternationalDestination)
+VALUES 	('DISTRICT_C_AGRICULTURE',	'YIELD_FOOD',			1, 1);
+
+--定义地形
+INSERT INTO District_ValidTerrains 
+		(DistrictType,				TerrainType)
+VALUES 	('DISTRICT_C_AGRICULTURE',	'TERRAIN_PLAINS'			),
+		('DISTRICT_C_AGRICULTURE',	'TERRAIN_PLAINS_HILLS'		),
+		('DISTRICT_C_AGRICULTURE',	'TERRAIN_GRASS'				),
+		('DISTRICT_C_AGRICULTURE',	'TERRAIN_GRASS_HILLS'		),
+		('DISTRICT_C_AGRICULTURE',	'TERRAIN_TUNDRA'			),
+		('DISTRICT_C_AGRICULTURE',	'TERRAIN_TUNDRA_HILLS'		),
+		('DISTRICT_C_AGRICULTURE',	'TERRAIN_DESERT'			),
+		('DISTRICT_C_AGRICULTURE',	'TERRAIN_DESERT_HILLS'		);
+
+--定义相邻 
+INSERT INTO District_Adjacencies 
+       (DistrictType,				YieldChangeId)
+VALUES ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_District_Food'	),
+	   ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Goverment_Food'	),
+	   ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_River_Food'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Aqueduct_Food'	),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Dam_Food'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Canal_Food'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Ikanda_Food'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Farm_Food1'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Camp_Food1'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Plantation_Food1'),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Pasture_Food1'	),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Farm_Food2'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Camp_Food2'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Plantation_Food2'),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Pasture_Food2'	),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Chateau_Food'	),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Kahokia_Food'	),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Pa_Food'			),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Mbanza_Food'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Outback_Food'	),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Terrace_Food'	),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Polder_Food'		),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Mekewap_Food'	),
+       ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_Stepwell_Food'	),
+	   ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_FloodPlains_Food'),
+	   ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_FloodPlainsGrassland_Food'),
+	   ('DISTRICT_C_AGRICULTURE',	'DIS_C_AGR_FloodPlainsPlains_Food');
+
+INSERT OR REPLACE INTO Adjacency_YieldChanges
+	(ID,										Description,							YieldType,			YieldChange,	TilesRequired,	AdjacentFeature)
+VALUES
+	('DIS_C_AGR_FloodPlains_Food',				'LOC_C_AGR_FLOODPLAINS_FOOD',			'YIELD_FOOD',		1,				2,				'FEATURE_FLOODPLAINS'),
+	('DIS_C_AGR_FloodPlainsGrassland_Food',		'LOC_C_AGR_FLOODPLAINSGRASSLAND_FOOD',	'YIELD_FOOD',		1,				2,				'FEATURE_FLOODPLAINS_GRASSLAND'),
+	('DIS_C_AGR_FloodPlainsPlains_Food',		'LOC_C_AGR_FLOODPLAINSPLAINS_FOOD',		'YIELD_FOOD',		1,				2,				'FEATURE_FLOODPLAINS_PLAINS');
+
+INSERT OR REPLACE INTO Adjacency_YieldChanges
+	(ID,							Description,				YieldType,			YieldChange,	TilesRequired,	OtherDistrictAdjacent)
+VALUES
+	('DIS_C_AGR_District_Food',		'LOC_C_AGR_DISTRICT_FOOD',	'YIELD_FOOD',		1,				2,				1);
+
+INSERT OR REPLACE INTO Adjacency_YieldChanges
+	(ID,						Description,			YieldType,			YieldChange,	AdjacentRiver)
+VALUES
+	('DIS_C_AGR_River_Food',	'LOC_C_AGR_RIVER_FOOD',	'YIELD_FOOD',		2,				1);
+
+INSERT OR REPLACE INTO Adjacency_YieldChanges
+	(ID,											Description,						YieldType,			YieldChange,	AdjacentDistrict)
+VALUES
+	('DIS_C_AGR_Goverment_Food',					'LOC_C_AGR_DISTRICT_GOVERMENT_FOOD','YIELD_FOOD',		1,				'DISTRICT_GOVERNMENT'),
+	('DIS_C_AGR_Canal_Food',						'LOC_C_AGR_DISTRICT_CANAL_FOOD',	'YIELD_FOOD',		2,				'DISTRICT_CANAL'),
+	('DIS_C_AGR_Aqueduct_Food',						'LOC_C_AGR_DISTRICT_AQUEDUCT_FOOD',	'YIELD_FOOD',		2,				'DISTRICT_AQUEDUCT'),
+	('DIS_C_AGR_Dam_Food',							'LOC_C_AGR_DISTRICT_DAM_FOOD',		'YIELD_FOOD',		2,				'DISTRICT_DAM'),
+	('DIS_C_AGR_Mbanza_Food',						'LOC_C_AGR_DISTRICT_MBANZA_FOOD',	'YIELD_FOOD',		1,				'DISTRICT_MBANZA'),
+	('DIS_C_AGR_Ikanda_Food',						'LOC_C_AGR_DISTRICT_IKANDA_FOOD',	'YIELD_FOOD',		2,				'DISTRICT_IKANDA');
+
+INSERT OR REPLACE INTO Adjacency_YieldChanges
+	(ID,								Description,								YieldType,			YieldChange,	TilesRequired,	AdjacentImprovement,		PrereqTech,				ObsoleteTech)
+VALUES
+	('DIS_C_AGR_Camp_Food1',			'LOC_C_AGR_CAMP_HALF_FOOD',					'YIELD_FOOD',		1,				2,				'IMPROVEMENT_CAMP',			null,					'TECH_STIRRUPS'),
+	('DIS_C_AGR_Pasture_Food1',			'LOC_C_AGR_PASTURE_HALF_FOOD',				'YIELD_FOOD',		1,				2,				'IMPROVEMENT_PASTURE',		'TECH_STIRRUPS',		null),	
+	('DIS_C_AGR_Camp_Food2',			'LOC_C_AGR_CAMP_FOOD',						'YIELD_FOOD',		1,				1,				'IMPROVEMENT_CAMP',			null,					'TECH_STIRRUPS'),
+	('DIS_C_AGR_Pasture_Food2',			'LOC_C_AGR_PASTURE_FOOD',					'YIELD_FOOD',		1,				1,				'IMPROVEMENT_PASTURE',		'TECH_STIRRUPS',		null),
+	('DIS_C_AGR_Chateau_Food',			'LOC_C_AGR_CHATEAU_FOOD',					'YIELD_FOOD',		2,				1,				'IMPROVEMENT_CHATEAU',		null,					null),
+	('DIS_C_AGR_Kahokia_Food',			'LOC_C_AGR_KAHOKIA_FOOD',					'YIELD_FOOD',		1,				1,				'IMPROVEMENT_MOUND',		null,					null),
+	('DIS_C_AGR_Pa_Food',				'LOC_C_AGR_PA_FOOD',						'YIELD_FOOD',		2,				1,				'IMPROVEMENT_MAORI_PA',		null,					null),
+	('DIS_C_AGR_Outback_Food',			'LOC_C_AGR_OUTBACK_FOOD',					'YIELD_FOOD',		1,				1,				'IMPROVEMENT_OUTBACK_STATION',		null,					null),
+	('DIS_C_AGR_Terrace_Food',			'LOC_C_AGR_TERRACE_FOOD',					'YIELD_FOOD',		1,				1,				'IMPROVEMENT_TERRACE_FARM',	null,					null),
+	('DIS_C_AGR_Polder_Food',			'LOC_C_AGR_POLDER_FOOD',					'YIELD_FOOD',		1,				1,				'IMPROVEMENT_POLDER',		null,					null),
+	('DIS_C_AGR_Mekewap_Food',			'LOC_C_AGR_MEKEWAP_FOOD',					'YIELD_FOOD',		1,				1,				'IMPROVEMENT_MEKEWAP',		null,					null),
+	('DIS_C_AGR_Stepwell_Food',			'LOC_C_AGR_STEPWELL_FOOD',					'YIELD_FOOD',		1,				1,				'IMPROVEMENT_STEPWELL',		null,					null);
+
+INSERT OR REPLACE INTO Adjacency_YieldChanges
+	(ID,									Description,							YieldType,			YieldChange,	TilesRequired,	AdjacentImprovement,		PrereqCivic,			ObsoleteCivic)
+VALUES
+	('DIS_C_AGR_Farm_Food1',				'LOC_C_AGR_FARM_HALF_FOOD',				'YIELD_FOOD',		1,				2,				'IMPROVEMENT_FARM',			null,					'CIVIC_FEUDALISM'),
+	('DIS_C_AGR_Plantation_Food1',			'LOC_C_AGR_PLANTATION_HALF_FOOD',		'YIELD_FOOD',		1,				2,				'IMPROVEMENT_PLANTATION',	null,		'CIVIC_FEUDALISM'),
+	('DIS_C_AGR_Farm_Food2',				'LOC_C_AGR_FARM_FOOD',					'YIELD_FOOD',		1,				1,				'IMPROVEMENT_FARM',			'CIVIC_FEUDALISM',		null),
+	('DIS_C_AGR_Plantation_Food2',			'LOC_C_AGR_PLANTATION_FOOD',			'YIELD_FOOD',		1,				1,				'IMPROVEMENT_PLANTATION',	'CIVIC_FEUDALISM',		null);
+
+INSERT OR REPLACE INTO District_Adjacencies 
+			(DistrictType,                YieldChangeId)
+SELECT   	('DISTRICT_C_AGRICULTURE'), ('DIS_C_AGR_Hacienda_Food')
+WHERE EXISTS (SELECT * FROM Improvements WHERE ImprovementType = 'IMPROVEMENT_HACIENDA');
+
+INSERT OR REPLACE INTO Adjacency_YieldChanges 
+			(ID,							Description,					YieldType,		YieldChange,	AdjacentImprovement)
+SELECT   	('DIS_C_AGR_Hacienda_Food'),	('LOC_C_AGR_HACIENDA_FOOD'),	('YIELD_FOOD'), ('1'),			('IMPROVEMENT_HACIENDA')
+WHERE EXISTS (SELECT * FROM Improvements WHERE ImprovementType = 'IMPROVEMENT_HACIENDA');
+
+INSERT OR REPLACE INTO District_Adjacencies 
+			(DistrictType,                YieldChangeId)
+SELECT   	('DISTRICT_C_AGRICULTURE'), ('DIS_C_AGR_LAND_POLDER_FOOD_Food')
+WHERE EXISTS (SELECT * FROM Improvements WHERE ImprovementType = 'IMPROVEMENT_LAND_POLDER');
+
+INSERT OR REPLACE INTO Adjacency_YieldChanges 
+			(ID,							Description,					YieldType,		YieldChange,	AdjacentImprovement)
+SELECT   	('DIS_C_AGR_LAND_POLDER_FOOD_Food'),	('LOC_C_AGR_LAND_POLDER_FOOD'),	('YIELD_FOOD'), ('1'),			('IMPROVEMENT_LAND_POLDER')
+WHERE EXISTS (SELECT * FROM Improvements WHERE ImprovementType = 'IMPROVEMENT_LAND_POLDER');
+
+--通用区域req
+INSERT INTO Requirements 
+	(RequirementId, 								RequirementType) 
+VALUES 
+	('REQ_C_CITY_HAS_AGRICULTURAL_DISTRICT',		'REQUIREMENT_CITY_HAS_DISTRICT'),
+	('REQ_C_DISTRICT_IS_AGRICULTURAL_DISTRICT',		'REQUIREMENT_DISTRICT_TYPE_MATCHES');
+
+INSERT INTO RequirementSetRequirements 
+	(RequirementSetId, 									RequirementId) 
+VALUES 
+	('REQSET_C_CITY_HAS_AGRICULTURAL_DISTRICT',			'REQ_C_CITY_HAS_AGRICULTURAL_DISTRICT'),
+	('REQSET_C_DISTRICT_IS_AGRICULTURAL_DISTRICT',		'REQ_C_DISTRICT_IS_AGRICULTURAL_DISTRICT');
+
+INSERT INTO RequirementSets 
+	(RequirementSetId, 									RequirementSetType) 
+VALUES 
+	('REQSET_C_CITY_HAS_AGRICULTURAL_DISTRICT',			'REQUIREMENTSET_TEST_ANY'),
+	('REQSET_C_DISTRICT_IS_AGRICULTURAL_DISTRICT',		'REQUIREMENTSET_TEST_ANY');
+
+INSERT INTO RequirementArguments 
+	(RequirementId, 							Name,				Value) 
+VALUES
+	('REQ_C_CITY_HAS_AGRICULTURAL_DISTRICT',	'DistrictType',		'DISTRICT_C_AGRICULTURE'),
+	('REQ_C_DISTRICT_IS_AGRICULTURAL_DISTRICT',	'DistrictType',		'DISTRICT_C_AGRICULTURE');
+
+
+
+
+--水渠、堤坝、运河通用相邻
+-- INSERT INTO District_Adjacencies 
+--        (DistrictType, 			YieldChangeId)
+-- VALUES ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_River_Food'),
+--        ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_Oasis_Food'),
+--        ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_Mountian_Production1'),
+--        ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_Mountian_Production2'),
+--        ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_Mountian_Production3'),
+--        ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_Mountian_Production4'),
+--        ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_Mountian_Production5'),
+-- 	   ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_District_Food'),
+-- 	   ('DISTRICT_AQUEDUCT', 	'DIS_AQD_C_Geothermal_Science'),
+--        ('DISTRICT_CANAL', 		'DIS_DAM_C_Industry_Production'),
+--        ('DISTRICT_CANAL', 		'DIS_DAM_C_Commercial_Gold'),
+--        ('DISTRICT_CANAL', 		'DIS_DAM_C_Harbour_Gold'),
+--        ('DISTRICT_BATH', 		'DIS_BTH_C_District_Food'),
+--        ('DISTRICT_BATH', 		'DIS_BTH_C_Campus_Science'),
+--        ('DISTRICT_BATH', 		'DIS_BTH_C_City_Science'),
+--        ('DISTRICT_BATH', 		'DIS_BTH_C_Theatre_Culture'),
+--        ('DISTRICT_BATH', 		'DIS_BTH_C_City_Culture');
+
+-- INSERT OR REPLACE INTO Adjacency_YieldChanges
+-- 	(ID,											Description,									YieldType,				YieldChange,	AdjacentTerrain,			AdjacentFeature)
+-- VALUES
+-- 	('DIS_AQD_C_Oasis_Food',						'LOC_C_AQD_OASIS_FOOD',							'YIELD_FOOD',			2,				null,						'FEATURE_OASIS'),
+-- 	('DIS_AQD_C_Geothermal_Science',				'LOC_C_AQD_GEOTHERMAL_SCIENCE',					'YIELD_SCIENCE',		2,				null,						'FEATURE_GEOTHERMAL_FISSURE'),
+-- 	('DIS_AQD_C_Mountian_Production1',				'LOC_C_AQD_MOUNTAIN_PRODUCTION',				'YIELD_PRODUCTION',		1,				'TERRAIN_GRASS_MOUNTAIN',	null),
+-- 	('DIS_AQD_C_Mountian_Production2',				'LOC_C_AQD_MOUNTAIN_PRODUCTION',				'YIELD_PRODUCTION',		1,				'TERRAIN_PLAINS_MOUNTAIN',	null),
+-- 	('DIS_AQD_C_Mountian_Production3',				'LOC_C_AQD_MOUNTAIN_PRODUCTION',				'YIELD_PRODUCTION',		1,				'TERRAIN_DESERT_MOUNTAIN',	null),
+-- 	('DIS_AQD_C_Mountian_Production4',				'LOC_C_AQD_MOUNTAIN_PRODUCTION',				'YIELD_PRODUCTION',		1,				'TERRAIN_TUNDRA_MOUNTAIN',	null),
+-- 	('DIS_AQD_C_Mountian_Production5',				'LOC_C_AQD_MOUNTAIN_PRODUCTION',				'YIELD_PRODUCTION',		1,				'TERRAIN_SNOW_MOUNTAIN',	null);
+
+-- INSERT OR REPLACE INTO Adjacency_YieldChanges
+-- 	(ID,									Description,						YieldType,			YieldChange,	TilesRequired,	OtherDistrictAdjacent)
+-- VALUES
+-- 	('DIS_AQD_C_District_Food',				'LOC_C_AQD_DISTRICT_FOOD',			'YIELD_FOOD',		1,				2,				1),
+-- 	('DIS_BTH_C_District_Food',				'LOC_C_BTH_DISTRICT_FOOD',			'YIELD_FOOD',		1,				1,				1);
+
+-- INSERT OR REPLACE INTO Adjacency_YieldChanges
+-- 	(ID,									Description,				YieldType,			YieldChange,	AdjacentRiver)
+-- VALUES
+-- 	('DIS_AQD_C_River_Food',				'LOC_C_AQD_RIVER_FOOD',		'YIELD_FOOD',		1,				1);
+
+-- INSERT OR REPLACE INTO Adjacency_YieldChanges
+-- 	(ID,												Description,									YieldType,			YieldChange,	AdjacentDistrict)
+-- VALUES
+-- 	('DIS_DAM_C_Industry_Production',					'LOC_C_DAM_INDUSTRY_PRODUCTION',				'YIELD_PRODUCTION',	2,				'DISTRICT_INDUSTRIAL_ZONE'),
+-- 	('DIS_DAM_C_Commercial_Gold',						'LOC_C_DAM_COMMERCIAL_GOLD',					'YIELD_GOLD',		4,				'DISTRICT_COMMERCIAL_HUB'),
+-- 	('DIS_DAM_C_Harbour_Gold',							'LOC_C_DAM_HARBOR_GOLD',						'YIELD_GOLD',		4,				'DISTRICT_HARBOR'),
+-- 	('DIS_BTH_C_Campus_Science',						'LOC_C_BTH_CAMPUS_SCIENCE',						'YIELD_SCIENCE',	2,				'DISTRICT_CAMPUS'),
+-- 	('DIS_BTH_C_City_Science',							'LOC_C_BTH_CITY_SCIENCE',						'YIELD_SCIENCE',	1,				'DISTRICT_CITY_CENTER'),
+-- 	('DIS_BTH_C_Theatre_Culture',						'LOC_C_BTH_THEATRE_CULTURE',					'YIELD_CULTURE',	2,				'DISTRICT_THEATER'),
+-- 	('DIS_BTH_C_City_Culture',							'LOC_C_BTH_CITY_CULTURE',						'YIELD_CULTURE',	1,				'DISTRICT_CITY_CENTER');
+
+INSERT INTO DistrictModifiers 
+	(DistrictType, 					ModifierId) 		
+VALUES 
+	('DISTRICT_C_AGRICULTURE', 		'PLAYER_GRANT_BUILDING_C_INLAND_WATERWAY_PORT_REQ');
+
+--加拿大、印加免除对应debuff
+INSERT INTO TraitModifiers 
+	(TraitType,									ModifierId) 
+VALUES 
+	-- ('TRAIT_CIVILIZATION_FACES_OF_PEACE', 		'MODIFIER_CANADIAN_TUNDRA_AGRICULTURAL_MORE_ADJACENCY'),
+	-- ('TRAIT_CIVILIZATION_FACES_OF_PEACE', 		'MODIFIER_CANADIAN_TUNDRA_HILL_AGRICULTURAL_MORE_ADJACENCY'),
+	-- ('TRAIT_CIVILIZATION_FACES_OF_PEACE', 		'MODIFIER_CANADIAN_TUNDRA_AGRICULTURAL_GREAT_PERSON'),
+	-- ('TRAIT_CIVILIZATION_FACES_OF_PEACE', 		'MODIFIER_CANADIAN_TUNDRA_HILL_AGRICULTURAL_GREAT_PERSON'),
+	-- ('TRAIT_CIVILIZATION_GREAT_MOUNTAINS', 		'MODIFIER_INCAN_GRASS_HILL_AGRICULTURAL_MORE_ADJACENCY'),
+	-- ('TRAIT_CIVILIZATION_GREAT_MOUNTAINS', 		'MODIFIER_INCAN_PLAINS_HILL_AGRICULTURAL_MORE_ADJACENCY'),
+	-- ('TRAIT_CIVILIZATION_GREAT_MOUNTAINS', 		'MODIFIER_INCAN_GRASS_HILL_AGRICULTURAL_GREAT_PERSON'),
+	-- ('TRAIT_CIVILIZATION_GREAT_MOUNTAINS', 		'MODIFIER_INCAN_PLAINS_HILL_AGRICULTURAL_GREAT_PERSON'),
+	('TRAIT_CIVILIZATION_AMAZON', 				'TRAIT_AMAZON_RAINFOREST_AGRICULTURE_ADJACENCY'),
+	('TRAIT_CIVILIZATION_ADJACENT_DISTRICTS', 	'TRAIT_ADJACENT_DISTRICTS_AGRICULTURE_ADJACENCYFOOD');
+
+INSERT INTO Modifiers 
+	(ModifierId, 													ModifierType, 														OwnerRequirementSetId, 		SubjectRequirementSetId) 
+VALUES 
+	-- ('MODIFIER_INCAN_GRASS_HILL_AGRICULTURAL_MORE_ADJACENCY', 		'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_MODIFIER',					NULL, 'REQSET_DIS_C_GRI_ON_GRASS_HILL'),
+	-- ('MODIFIER_INCAN_PLAINS_HILL_AGRICULTURAL_MORE_ADJACENCY', 		'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_MODIFIER', 					NULL, 'REQSET_DIS_C_GRI_ON_PLAINS_HILL'),
+	-- ('MODIFIER_INCAN_GRASS_HILL_AGRICULTURAL_GREAT_PERSON', 		'MODIFIER_PLAYER_DISTRICTS_ADJUST_GREAT_PERSON_POINTS', 			NULL, 'REQSET_DIS_C_GRI_ON_GRASS_HILL'),
+	-- ('MODIFIER_INCAN_PLAINS_HILL_AGRICULTURAL_GREAT_PERSON', 		'MODIFIER_PLAYER_DISTRICTS_ADJUST_GREAT_PERSON_POINTS', 			NULL, 'REQSET_DIS_C_GRI_ON_PLAINS_HILL'),
+	-- ('MODIFIER_CANADIAN_TUNDRA_AGRICULTURAL_MORE_ADJACENCY', 		'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_MODIFIER', 					NULL, 'REQSET_DIS_C_GRI_ON_TUNDRA'),
+	-- ('MODIFIER_CANADIAN_TUNDRA_HILL_AGRICULTURAL_MORE_ADJACENCY', 	'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_MODIFIER',					NULL, 'REQSET_DIS_C_GRI_ON_TUNDRA_HILL'),
+	-- ('MODIFIER_CANADIAN_TUNDRA_AGRICULTURAL_GREAT_PERSON', 			'MODIFIER_PLAYER_DISTRICTS_ADJUST_GREAT_PERSON_POINTS',				NULL, 'REQSET_DIS_C_GRI_ON_TUNDRA'),
+	-- ('MODIFIER_CANADIAN_TUNDRA_HILL_AGRICULTURAL_GREAT_PERSON', 	'MODIFIER_PLAYER_DISTRICTS_ADJUST_GREAT_PERSON_POINTS',				NULL, 'REQSET_DIS_C_GRI_ON_TUNDRA_HILL'),
+	('TRAIT_AMAZON_RAINFOREST_AGRICULTURE_ADJACENCY', 				'MODIFIER_PLAYER_CITIES_FEATURE_ADJACENCY',							NULL, NULL),
+	('TRAIT_ADJACENT_DISTRICTS_AGRICULTURE_ADJACENCYFOOD', 			'MODIFIER_PLAYER_CITIES_DISTRICT_ADJACENCY',						NULL, NULL),
+	('PLAYER_GRANT_BUILDING_C_INLAND_WATERWAY_PORT_REQ', 			'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY_IGNORE',				NULL, 'PLOT_ADJACENT_TO_RIVER_REQUIREMENTS');
+
+INSERT INTO ModifierArguments 
+	(ModifierId, 													Name, 			Value) 
+VALUES 
+	-- ('MODIFIER_INCAN_GRASS_HILL_AGRICULTURAL_MORE_ADJACENCY', 		'YieldType', 	'YIELD_FOOD'),
+	-- ('MODIFIER_INCAN_GRASS_HILL_AGRICULTURAL_MORE_ADJACENCY', 		'Amount', 		100),
+	-- ('MODIFIER_INCAN_PLAINS_HILL_AGRICULTURAL_MORE_ADJACENCY', 		'YieldType', 	'YIELD_FOOD'),
+	-- ('MODIFIER_INCAN_PLAINS_HILL_AGRICULTURAL_MORE_ADJACENCY', 		'Amount', 		100),
+	-- ('MODIFIER_INCAN_GRASS_HILL_AGRICULTURAL_GREAT_PERSON',			'GreatPersonClassType',	'GREAT_PERSON_CLASS_AGRONOMIST'),
+	-- ('MODIFIER_INCAN_GRASS_HILL_AGRICULTURAL_GREAT_PERSON',			'Amount',				1),
+	-- ('MODIFIER_INCAN_PLAINS_HILL_AGRICULTURAL_GREAT_PERSON',		'GreatPersonClassType',	'GREAT_PERSON_CLASS_AGRONOMIST'),
+	-- ('MODIFIER_INCAN_PLAINS_HILL_AGRICULTURAL_GREAT_PERSON',		'Amount',				1),
+	-- ('MODIFIER_CANADIAN_TUNDRA_AGRICULTURAL_MORE_ADJACENCY', 		'YieldType', 	'YIELD_FOOD'),
+	-- ('MODIFIER_CANADIAN_TUNDRA_AGRICULTURAL_MORE_ADJACENCY', 		'Amount', 		100),
+	-- ('MODIFIER_CANADIAN_TUNDRA_HILL_AGRICULTURAL_MORE_ADJACENCY', 	'YieldType', 	'YIELD_FOOD'),
+	-- ('MODIFIER_CANADIAN_TUNDRA_HILL_AGRICULTURAL_MORE_ADJACENCY', 	'Amount', 		100),
+	-- ('MODIFIER_CANADIAN_TUNDRA_AGRICULTURAL_GREAT_PERSON',			'GreatPersonClassType',	'GREAT_PERSON_CLASS_AGRONOMIST'),
+	-- ('MODIFIER_CANADIAN_TUNDRA_AGRICULTURAL_GREAT_PERSON',			'Amount',				1),
+	-- ('MODIFIER_CANADIAN_TUNDRA_HILL_AGRICULTURAL_GREAT_PERSON',		'GreatPersonClassType',	'GREAT_PERSON_CLASS_AGRONOMIST'),
+	-- ('MODIFIER_CANADIAN_TUNDRA_HILL_AGRICULTURAL_GREAT_PERSON',		'Amount',				1),
+	('TRAIT_AMAZON_RAINFOREST_AGRICULTURE_ADJACENCY', 				'DistrictType', 'DISTRICT_C_AGRICULTURE'),
+	('TRAIT_AMAZON_RAINFOREST_AGRICULTURE_ADJACENCY', 				'FeatureType', 	'FEATURE_JUNGLE'),
+	('TRAIT_AMAZON_RAINFOREST_AGRICULTURE_ADJACENCY', 				'YieldType', 	'YIELD_FOOD'),
+	('TRAIT_AMAZON_RAINFOREST_AGRICULTURE_ADJACENCY', 				'Amount', 		1),
+	('TRAIT_AMAZON_RAINFOREST_AGRICULTURE_ADJACENCY', 				'Description', 	'LOC_DISTRICT_JUNGLE_2_FOOD'),
+	('TRAIT_ADJACENT_DISTRICTS_AGRICULTURE_ADJACENCYFOOD', 			'DistrictType', 'DISTRICT_C_AGRICULTURE'),
+	('TRAIT_ADJACENT_DISTRICTS_AGRICULTURE_ADJACENCYFOOD', 			'YieldType', 	'YIELD_FOOD'),
+	('TRAIT_ADJACENT_DISTRICTS_AGRICULTURE_ADJACENCYFOOD', 			'Amount', 		1),
+	('TRAIT_ADJACENT_DISTRICTS_AGRICULTURE_ADJACENCYFOOD', 			'Description', 	'LOC_DISTRICT_DISTRICT_1_FOOD'),
+	('PLAYER_GRANT_BUILDING_C_INLAND_WATERWAY_PORT_REQ', 			'BuildingType', 'BUILDING_C_INLAND_WATERWAY_PORT_REQ');
+
+-- INSERT INTO RequirementSetRequirements 
+-- 	(RequirementSetId,											RequirementId) 
+-- VALUES 
+-- 	('REQSET_DIS_C_GRI_ON_GRASS_HILL',							'REQ_C_DISTRICT_ON_GRASS_HILL'),
+-- 	('REQSET_DIS_C_GRI_ON_GRASS_HILL',							'REQ_C_DISTRICT_IS_AGRICULTURAL_DISTRICT'),
+-- 	('REQSET_DIS_C_GRI_ON_PLAINS_HILL',							'REQ_C_DISTRICT_ON_PLAINS_HILL'),
+-- 	('REQSET_DIS_C_GRI_ON_PLAINS_HILL',							'REQ_C_DISTRICT_IS_AGRICULTURAL_DISTRICT'),
+-- 	('REQSET_DIS_C_GRI_ON_TUNDRA',								'REQ_C_DISTRICT_ON_TUNDRA'),
+-- 	('REQSET_DIS_C_GRI_ON_TUNDRA',								'REQ_C_DISTRICT_IS_AGRICULTURAL_DISTRICT'),
+-- 	('REQSET_DIS_C_GRI_ON_TUNDRA_HILL',							'REQ_C_DISTRICT_ON_TUNDRA_HILL'),
+-- 	('REQSET_DIS_C_GRI_ON_TUNDRA_HILL',							'REQ_C_DISTRICT_IS_AGRICULTURAL_DISTRICT');
+
+-- INSERT INTO Requirements 
+-- 	(RequirementId,										RequirementType)     
+-- VALUES 
+-- 	('REQ_C_DISTRICT_ON_GRASS_HILL',					'REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES'),
+-- 	('REQ_C_DISTRICT_ON_PLAINS_HILL',					'REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES'),
+-- 	('REQ_C_DISTRICT_ON_TUNDRA',						'REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES'),
+-- 	('REQ_C_DISTRICT_ON_TUNDRA_HILL',					'REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES');
+
+-- INSERT INTO RequirementSets 
+--     (RequirementSetId,										RequirementSetType) 
+-- VALUES 
+-- 	('REQSET_DIS_C_GRI_ON_GRASS_HILL',						'REQUIREMENTSET_TEST_ALL'),
+-- 	('REQSET_DIS_C_GRI_ON_PLAINS_HILL',						'REQUIREMENTSET_TEST_ALL'),
+-- 	('REQSET_DIS_C_GRI_ON_TUNDRA',							'REQUIREMENTSET_TEST_ALL'),
+-- 	('REQSET_DIS_C_GRI_ON_TUNDRA_HILL',						'REQUIREMENTSET_TEST_ALL');
+
+-- INSERT INTO RequirementArguments 
+-- 	(RequirementId,								Name,				Value) 	
+-- VALUES
+-- 	('REQ_C_DISTRICT_ON_GRASS_HILL',			'TerrainType',		'TERRAIN_GRASS_HILLS'),
+-- 	('REQ_C_DISTRICT_ON_PLAINS_HILL',			'TerrainType',		'TERRAIN_PLAINS_HILLS'),
+-- 	('REQ_C_DISTRICT_ON_TUNDRA',				'TerrainType',		'TERRAIN_TUNDRA'),
+-- 	('REQ_C_DISTRICT_ON_TUNDRA_HILL',			'TerrainType',		'TERRAIN_TUNDRA_HILLS');
+
+
+INSERT INTO AiFavoredItems 
+	(ListType, 								Item,						Favored,	Value)
+VALUES 
+	('MinorCivDistricts', 					'DISTRICT_C_AGRICULTURE',	0,			0);
+
