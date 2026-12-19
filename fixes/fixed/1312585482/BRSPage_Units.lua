@@ -267,7 +267,7 @@ end
 function UpdateUnitsData()
 	print("UpdateUnitsData");
 	Timer1Start();
-	m_kUnitDataReport = GetDataUnits();
+	m_kUnitDataReport = GetDataUnits() or {}; -- [修复 round3 BRS-11] GetDataUnits 可能返回 nil（无效玩家），归一为空表
 	Timer1Tick("UpdateUnitsData");
 	g_DirtyFlag.UNITS = false;
 end
@@ -801,6 +801,7 @@ function ViewUnitsPage()
 	print("ViewUnitsPage");
 	
 	if g_DirtyFlag.UNITS then UpdateUnitsData(); end
+	if m_kUnitDataReport == nil then m_kUnitDataReport = {}; end -- [修复 round3 BRS-11]
 
 	ResetTabForNewPageContent();
 	tUnitSort.parent = nil;
@@ -903,14 +904,19 @@ function InitializeUnits()
 			if ContextPtr:IsHidden() then return; end
 			-- refresh data and re-sort group which upgraded unit was from
 			UpdateUnitsData();
-			-- [修复 BRS-10] 只有排序上下文完整、分组仍存在时才调用 sort_units；
-			--               否则（外部途径升级/读完档上下文失效）只刷新数据，避免 parent/group nil 解引用
-			if tUnitSort.parent ~= nil and tUnitSort.group ~= nil
+			-- [修复 BRS-10 / round3] 只有排序上下文完整、分组仍存在，且 parent 仍是当前页面活跃分组时才 sort_units；
+			--               否则（外部途径升级/切换标签/读完档上下文失效）只刷新数据，并清空一次性的排序上下文
+			local bParentActive = false;
+			if m_uiGroups ~= nil and tUnitSort.parent ~= nil then
+				for _, groupInstance in ipairs( m_uiGroups ) do
+					if groupInstance == tUnitSort.parent then bParentActive = true; break; end
+				end
+			end
+			if bParentActive and tUnitSort.group ~= nil
 				and m_kUnitDataReport ~= nil and m_kUnitDataReport[tUnitSort.group] ~= nil then
 				sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
-			else
-				tUnitSort.type = ""; tUnitSort.group = ""; tUnitSort.parent = nil;
 			end
+			tUnitSort.type = ""; tUnitSort.group = ""; tUnitSort.parent = nil;
 		end );
 end
 

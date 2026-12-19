@@ -89,6 +89,16 @@ CODE_REVIEW_zh.md             # 代码审查汇总
 - **不改**：CR-04（AlcoholResources.sql 幂等）、MAB-01/02/03（数值上限/缓存设计，待实测）、MAB-06（性能项）、MAB-07（文本噪音）、BRS-01/06（顺序预期/兼容性提示）。
 - 同步：`fixes/diffs/07..15_*.patch`、`fixes/fixed/` 与 `mods_src/` 更新、`workshop/` 增加 `BetterReportScreen_Fixed` 与第三张封面。
 
+## 4.3 第三轮：离线代码审查与测试（2026-12-19，未启动游戏）
+
+按本地 `测试\`（不随仓库分发）对修复版做静态检查 + SQLite 真实 Schema 执行 + Lua mock 沙箱执行，42/42 通过；明细见 `REPORT_zh.md` §八。本轮再修 5 项（补丁 `16..19`，4 个文件）：
+
+- `Agronomist.lua`：事件桥缺失时把注册挂起，`LoadGameViewStateDone` / `PlayerTurnActivated` 时补注册（原来注释声称支持晚到桥，实测补注册 0/6）。
+- `UI/RUIVO_MODULAR_UI.lua`、`NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua`：补齐 `PlayerConfigurations` / `GetCities` / `GetDistricts` / `districtPlot` / `GameInfo.Districts[id]` 判空（MAB-05 同类遗漏点）。
+- `BRSPage_Units.lua`：`UnitUpgraded` 回调要求 `parent` 仍在 `m_uiGroups` 且消费后清空 `tUnitSort`；`UpdateUnitsData` / `ViewUnitsPage` 对 nil `m_kUnitDataReport` 归一为空表（BRS-11）。
+- SQL 实测：原版 `FrontEndLoad.sql` 复现 `no such table: GlobalParameters`、`Beliefs.sql` 复现 `no such table: BeliefsSortIndex`；修复版 16 个 Gameplay SQL 文件完整序列 0 失败，`AlcoholResources.sql` 重复执行幂等，`RUIVO_MODULAR_ADJACENCY_BONUS_ABLED='1'` 由 MAB Core 的 InGame SQL 写入。
+- 仍未改：MAB-01/02/03、MAB-06、本地化 UNIQUE 噪音、上游非标准 XML 2 处、3429 modinfo 两个不存在的 `<Files>` 条目、重复 action ID。
+
 ## 5. 运行环境
 
 见 `evidence/system.md`。要点：Win11 26300，9800X3D，2×16G DDR5-6000 EXPO，RTX 5070 Ti（驱动 32.0.16.2147）+ AMD 核显驱动（32.0.21042.62，`amdxc64.dll` 崩溃来源）并存，Windows 防火墙三档全关，火绒运行中，无 WHEA / 无蓝屏 / 无 NVIDIA 掉驱动。

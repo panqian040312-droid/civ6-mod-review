@@ -127,3 +127,21 @@
 **第二轮同步产物**：`修复版\` 三个 Mod 全量更新（含 1312585482 由"未改"变为已修）；`工坊上传版\` 新增 `BetterReportScreen_Fixed`（共 3 个上传包，对应 3 张 512 封面）；`修复版.zip` 重新打包（3 个 Mod，139 MB）；游戏 `Mods\` 同步 3 个修复版，工坊原版 3 个 `.modinfo` 均为 `.modinfo.disabled`；GitHub diff 07–15 已补。
 
 **验证**：`luaparser` 语法检查通过（`Agronomist.lua`、`Agronomist_Interface.lua`、`RUIVO_MODULAR_UI.lua`；其余文件因 Civ6 类型注解方言原版也超出 luaparser 支持范围，逐段 diff 人工复核，无新增不匹配的 `function/end`）。进游戏读档后的 `Lua.log` 复查仍待用户这一局实测。
+
+## 八、第三轮：代码审查 + 离线测试（2026-12-19，未启动游戏）
+
+- 测试目录：`文明六mod\测试\`（`python 测试\run_all.py` 一键运行；明细见 `测试\测试报告.md`）。共 **42/42 通过**：静态 5、SQL 5、Agronomist 9、RUIVO 12、BRS 11。
+- 方法：剥离 Civ6 类型注解后 `luaparser` 语法检查（原始副本 + 修复版各 23 个 Lua）；用官方 Schema 在内存 SQLite 建库执行 SQL（含 16 个 Gameplay SQL 文件完整加载序列）；`lupa`（Lua 5.5）+ mock Civ6 API 实际执行修复版 Lua。
+- 原版复现：Configuration 库 `no such table: GlobalParameters`、Gameplay 库 `no such table: BeliefsSortIndex`；修复版完整 SQL 序列 0 失败，`RUIVO_MODULAR_ADJACENCY_BONUS_ABLED='1'` 由 `MAB_CORE_TABLE_INFO.sql` 写入，`AlcoholResources.sql` 执行 3 次幂等（CR-04 实测）。
+- 本轮再修 5 项（4 个文件，补丁 `16..19`）：
+  1. `3516350860/Lua/Agronomist.lua`（R3-01）：事件桥缺失时事件挂起，`LoadGameViewStateDone` / `PlayerTurnActivated` 时补注册（改前实测：晚到桥补注册 0/6，原注释声称支持晚到桥）。
+  2. `3429735059/UI/RUIVO_MODULAR_UI.lua`（R3-02）：补齐 MAB-05 同类的 `PlayerConfigurations` / `GetCities` / `GetDistricts` / `districtPlot` / `GameInfo.Districts[id]` 判空（Refresh_Core、PlayerTurnActivated、Single_District_UI、OnDistrictCompleted）。
+  3. `3429735059/NEW_ADJACENCY_BONUS_BY_RUIVO_GP.lua`（R3-03）：GP 侧同判空（Refresh_Core、Single_District、OnDistrictCompleted）。
+  4. `1312585482/BRSPage_Units.lua`（R3-04/05）：`UnitUpgraded` 回调要求 `parent` 仍在 `m_uiGroups`（当前页面活跃分组），消费后清空 `tUnitSort`；`UpdateUnitsData` / `ViewUnitsPage` 对 nil `m_kUnitDataReport` 归一为空表（与 Deals 页 BRS-05 一致）。
+- 同步：`修复版`、`工坊上传版`、`github_repo/fixes/fixed`、`修复版.zip`（775 文件，139,140,491 字节）已更新；修复前 4 个文件与旧 zip 备份在 `备份\修复版_round2\`、`备份\修复版_round2.zip`。
+- 已知不改（测试已固化现状）：MAB-01 负值编码（-2×10 → ACTUAL=-20、位全 0）、MAB-02 同 iBonus 不刷新（YieldChange 10→20 仍 30）、MAB-03、MAB-06；Localization 重复噪音；上游非标准 XML 2 处（reportscreen.xml:1954、FontIconsRMI.xml:3）；3429 modinfo `<Files>` 列出的 2 个不存在文件；重复 action ID（3429 两个 `UpdateIcons/ICONS`、3516 两个 `UpdateIcons/UpdateIcons`）。
+- 部署：本轮未写 C 盘，`Documents\...\Mods\` 仍是 22:35 的 round2 副本。要让 round3 生效，退出游戏后在 PowerShell 执行（或手动把 `修复版\` 下 3 个文件夹复制到 `Documents\My Games\Sid Meier's Civilization VI\Mods\`）：
+  ```
+  robocopy "E:\workbody\文明六mod\修复版" "$env:USERPROFILE\Documents\My Games\Sid Meier's Civilization VI\Mods" /E /XD .git
+  ```
+  再启动游戏核对 `Database.log`（无 `no such table` / `Error Loading SQL`）与 `Lua.log`（无 Agronomist Runtime Error）；联机好友同步新的 `修复版.zip`。

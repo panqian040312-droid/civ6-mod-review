@@ -1,0 +1,203 @@
+--- a/3429735059/UI/RUIVO_MODULAR_UI.lua
++++ ../../../修复版/3429735059/UI/RUIVO_MODULAR_UI.lua	2026-12-19 23:02:01.973990700 +0800
+@@ -5,7 +5,7 @@
+ --============================================================================================================================
+ --SetProperty刷新核心函数
+     function Ruivo_Refresh_Core(playerID)
+-        -- [修复 MAB-05] 先判玩家/配置是否存在，再解引用
++        -- [修复 MAB-05 / round3] 先判玩家/配置是否存在，再解引用
+         local pPlayer = Players[playerID];
+         if pPlayer == nil then return end
+         local pConfig = PlayerConfigurations[playerID];
+@@ -17,10 +17,7 @@
+ 
+         --=================================================================================
+         --不能给野蛮人和自由城市SetProperty
+-            --print(CivilizationType);
+-            --print(LeaderType);
+             if CivilizationType == 'CIVILIZATION_FREE_CITIES' or CivilizationType == 'CIVILIZATION_BARBARIAN' then
+-                --print("是野蛮人或者自由城市");
+                 return;
+             end
+         --=================================================================================
+@@ -30,36 +27,39 @@
+             for indexKey, pCity in cities:Members() do
+                 --遍历所有区域
+                 local CityDistricts = pCity:GetDistricts();
+-                for i,district in CityDistricts:Members() do
+-                    --区域建成
+-                    if district ~= nil and district:IsComplete() then
+-                        local iDistrictType = district:GetType();
+-                        local districtPlot = Map.GetPlot(district:GetX(), district:GetY());
+-                        local iX = districtPlot:GetX();
+-                        local iY = districtPlot:GetY();
+-                        local targetDistrictType = GameInfo.Districts[iDistrictType].DistrictType --获取目标区域
+-                        local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {} --获取目标区域的模块化相邻加成
+-                        --遍历此区域对应的相邻加成
+-                        for _, row in ipairs(cachedEntries) do
+-                            -- 判断模块
+-                            local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
+-                            --开始统计
+-                            if CanDisplay then
+-                                local iBonus = StatsModule_For_UI(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
+-                                if iBonus >= 0 then
+-                                    local kPara = {}
+-                                    kPara.iX = iX
+-                                    kPara.iY = iY
+-                                    kPara.ID = row.ID
+-                                    kPara.iBonus = iBonus
+-                                    kPara.YieldChange = row.YieldChange
+-                                    kPara.OnStart = 'RuivoADJBonusSetProperty'
+-                                    UI.RequestPlayerOperation(playerID, PlayerOperations.EXECUTE_SCRIPT, kPara)
++                if CityDistricts ~= nil then
++                    for i,district in CityDistricts:Members() do
++                        --区域建成
++                        if district ~= nil and district:IsComplete() then
++                            local iDistrictType = district:GetType();
++                            local districtPlot = Map.GetPlot(district:GetX(), district:GetY());
++                            local districtRow = GameInfo.Districts[iDistrictType];
++                            -- [修复 round3] 地块/区域行缺失时跳过，避免 nil 解引用
++                            if districtPlot ~= nil and districtRow ~= nil then
++                                local iX = districtPlot:GetX();
++                                local iY = districtPlot:GetY();
++                                local targetDistrictType = districtRow.DistrictType --获取目标区域
++                                local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {} --获取目标区域的模块化相邻加成
++                                --遍历此区域对应的相邻加成
++                                for _, row in ipairs(cachedEntries) do
++                                    local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
++                                    if CanDisplay then
++                                        local iBonus = StatsModule_For_UI(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
++                                        if iBonus >= 0 then
++                                            local kPara = {}
++                                            kPara.iX = iX
++                                            kPara.iY = iY
++                                            kPara.ID = row.ID
++                                            kPara.iBonus = iBonus
++                                            kPara.YieldChange = row.YieldChange
++                                            kPara.OnStart = 'RuivoADJBonusSetProperty'
++                                            UI.RequestPlayerOperation(playerID, PlayerOperations.EXECUTE_SCRIPT, kPara)
++                                        end
++                                    end
+                                 end
+                             end
+                         end
+                     end
+-
+                 end
+             end
+         --=================================================================================
+@@ -83,8 +83,10 @@
+                 local pCity = Cities.GetPlotPurchaseCity(districtPlot)
+                 if not pCity then return end
+ 
+-                local CivilizationType = PlayerConfigurations[playerID]:GetCivilizationTypeName()
+-                local LeaderType = PlayerConfigurations[playerID]:GetLeaderTypeName()
++                local pConfig = PlayerConfigurations[playerID]
++                if pConfig == nil then return end
++                local CivilizationType = pConfig:GetCivilizationTypeName()
++                local LeaderType = pConfig:GetLeaderTypeName()
+ 
+                 -- 获取缓存的相邻加成规则
+                 local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {}
+@@ -120,16 +122,17 @@
+         if not bIsFirstTime then return end
+ 
+         local pPlayer = Players[playerID];
+-        local CivilizationType = PlayerConfigurations[playerID]:GetCivilizationTypeName();
+-        local LeaderType = PlayerConfigurations[playerID]:GetLeaderTypeName();
++        if pPlayer == nil then return end
++        local pConfig = PlayerConfigurations[playerID];
++        if pConfig == nil then return end
++        local CivilizationType = pConfig:GetCivilizationTypeName();
++        local LeaderType = pConfig:GetLeaderTypeName();
+         local cities = pPlayer:GetCities(); -- 获取玩家所有城市
++        if cities == nil then return end
+ 
+         --=================================================================================
+         --不能给野蛮人和自由城市SetProperty
+-            --print(CivilizationType);
+-            --print(LeaderType);
+             if CivilizationType == 'CIVILIZATION_FREE_CITIES' or CivilizationType == 'CIVILIZATION_BARBARIAN' then
+-                --print("是野蛮人或者自由城市");
+                 return;
+             end
+         --=================================================================================
+@@ -139,36 +142,39 @@
+             for indexKey, pCity in cities:Members() do
+                 --遍历所有区域
+                 local CityDistricts = pCity:GetDistricts();
+-                for i,district in CityDistricts:Members() do
+-                    --区域建成
+-                    if district ~= nil and district:IsComplete() then
+-                        local iDistrictType = district:GetType();
+-                        local districtPlot = Map.GetPlot(district:GetX(), district:GetY());
+-                        local iX = districtPlot:GetX();
+-                        local iY = districtPlot:GetY();
+-                        local targetDistrictType = GameInfo.Districts[iDistrictType].DistrictType --获取目标区域
+-                        local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {} --获取目标区域的模块化相邻加成
+-                        --遍历此区域对应的相邻加成
+-                        for _, row in ipairs(cachedEntries) do
+-                            -- 判断模块
+-                            local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
+-                            --开始统计
+-                            if CanDisplay then
+-                                local iBonus = StatsModule_For_UI(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
+-                                if iBonus >= 0 then
+-                                    local kPara = {}
+-                                    kPara.iX = iX
+-                                    kPara.iY = iY
+-                                    kPara.ID = row.ID
+-                                    kPara.iBonus = iBonus
+-                                    kPara.YieldChange = row.YieldChange
+-                                    kPara.OnStart = 'RuivoADJBonusSetProperty'
+-                                    UI.RequestPlayerOperation(playerID, PlayerOperations.EXECUTE_SCRIPT, kPara)
++                if CityDistricts ~= nil then
++                    for i,district in CityDistricts:Members() do
++                        --区域建成
++                        if district ~= nil and district:IsComplete() then
++                            local iDistrictType = district:GetType();
++                            local districtPlot = Map.GetPlot(district:GetX(), district:GetY());
++                            local districtRow = GameInfo.Districts[iDistrictType];
++                            -- [修复 round3] 地块/区域行缺失时跳过，避免 nil 解引用
++                            if districtPlot ~= nil and districtRow ~= nil then
++                                local iX = districtPlot:GetX();
++                                local iY = districtPlot:GetY();
++                                local targetDistrictType = districtRow.DistrictType --获取目标区域
++                                local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {} --获取目标区域的模块化相邻加成
++                                --遍历此区域对应的相邻加成
++                                for _, row in ipairs(cachedEntries) do
++                                    local CanDisplay = CanDisplayModule(row, CivilizationType, LeaderType, playerID, pCity)
++                                    if CanDisplay then
++                                        local iBonus = StatsModule_For_UI(row.AdjacencyType, row.CustomAdjacentObject, iX, iY, playerID, pCity, row.Rings)
++                                        if iBonus >= 0 then
++                                            local kPara = {}
++                                            kPara.iX = iX
++                                            kPara.iY = iY
++                                            kPara.ID = row.ID
++                                            kPara.iBonus = iBonus
++                                            kPara.YieldChange = row.YieldChange
++                                            kPara.OnStart = 'RuivoADJBonusSetProperty'
++                                            UI.RequestPlayerOperation(playerID, PlayerOperations.EXECUTE_SCRIPT, kPara)
++                                        end
++                                    end
+                                 end
+                             end
+                         end
+                     end
+-
+                 end
+             end
+         --=================================================================================
+@@ -218,8 +224,10 @@
+                                     local pCity = Cities.GetPlotPurchaseCity(districtPlot)
+                                     if not pCity then return end
+ 
+-                                    local CivilizationType = PlayerConfigurations[playerID]:GetCivilizationTypeName()
+-                                    local LeaderType = PlayerConfigurations[playerID]:GetLeaderTypeName()
++                                    local pConfig = PlayerConfigurations[playerID]
++                                    if pConfig == nil then return end
++                                    local CivilizationType = pConfig:GetCivilizationTypeName()
++                                    local LeaderType = pConfig:GetLeaderTypeName()
+ 
+                                     -- 获取缓存的相邻加成规则
+                                     local cachedEntries = Ruivo_Adjacency_Cache.byDistrict[targetDistrictType] or {}

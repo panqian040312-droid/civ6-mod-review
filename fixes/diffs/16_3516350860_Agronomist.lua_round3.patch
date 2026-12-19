@@ -1,0 +1,49 @@
+--- a/3516350860/Lua/Agronomist.lua
++++ ../../../修复版/3516350860/Lua/Agronomist.lua	2026-12-19 23:02:48.218802300 +0800
+@@ -1,23 +1,39 @@
+ include "Agronomist_Interface"
+ 
+ --Utils = ExposedMembers.DLHD.Utils;
+--- [修复 CR-06/AG-05] 事件桥由外部框架提供（DLHD/HD 系列）；改为每次动态获取，缺失仅告警一次，
+---                    框架晚于本脚本初始化时也能正常注册；不中断后续脚本。
++-- [修复 CR-06/AG-05] 事件桥由外部框架提供（DLHD/HD 系列）：每次动态获取；
++--                    加载时桥尚未就绪的事件先挂起，等 LoadGameViewStateDone / PlayerTurnActivated 补注册；
++--                    始终缺失时只告警一次，不中断后续脚本。
+ GameEvents = ExposedMembers.GameEvents or {};
+ local _bridgeWarned = false;
++local _pendingGameEvents = {};
++local function flushPendingGameEvents()
++    local ge = ExposedMembers.GameEvents;
++    if ge == nil then return end
++    GameEvents = ge;
++    for i = #_pendingGameEvents, 1, -1 do
++        local pending = _pendingGameEvents[i];
++        if ge[pending.name] ~= nil and ge[pending.name].Add ~= nil then
++            ge[pending.name].Add(pending.fn);
++            table.remove(_pendingGameEvents, i);
++        end
++    end
++end
+ local function addGameEvent(name, fn)
+     local ge = ExposedMembers.GameEvents;
+-    if ge ~= nil then
++    if ge ~= nil and ge[name] ~= nil and ge[name].Add ~= nil then
+         GameEvents = ge;
+-        if ge[name] ~= nil and ge[name].Add ~= nil then ge[name].Add(fn); return; end
+-    elseif GameEvents[name] ~= nil and GameEvents[name].Add ~= nil then
+-        GameEvents[name].Add(fn); return;
++        ge[name].Add(fn);
++        return;
+     end
++    table.insert(_pendingGameEvents, { name = name, fn = fn });
+     if not _bridgeWarned then
+         _bridgeWarned = true;
+-        print("[Agronomist] WARNING: ExposedMembers.GameEvents is missing; event-bridge abilities are disabled.");
++        print("[Agronomist] WARNING: ExposedMembers.GameEvents is missing event '" .. tostring(name) .. "'; event-bridge abilities are deferred.");
+     end
+ end
++if Events.LoadGameViewStateDone ~= nil then Events.LoadGameViewStateDone.Add(flushPendingGameEvents); end
++if Events.PlayerTurnActivated ~= nil then Events.PlayerTurnActivated.Add(flushPendingGameEvents); end
+ -- [修复 AG-08] GameInfo 条目安全取 Index
+ local function gpIndex(id)
+     local row = GameInfo.GreatPersonIndividuals[id];
